@@ -22,7 +22,16 @@ interface CertBadgeRowProps {
 }
 
 export function CertBadgeRow({ guard, showCaBaseline = true, jobState = 'CA', clientMode = false, max, className }: CertBadgeRowProps) {
-  const supplemental = getSupplementalCredentialsOnFile(guard, { verifiedOnly: clientMode });
+  const supplemental = [
+    ...getSupplementalCredentialsOnFile(guard, { verifiedOnly: clientMode }),
+    ...(clientMode || !guardHasValidInsurance(guard) ? [] : [
+      {
+        id: 'coi',
+        label: 'Certificate of Insurance (COI) · optional',
+        verified: true,
+      },
+    ]),
+  ];
   const licensedStates = getVerifiedLicensedStates(guard);
   const progress = getQualificationProgress(guard, jobState);
 
@@ -33,12 +42,6 @@ export function CertBadgeRow({ guard, showCaBaseline = true, jobState = 'CA', cl
       onFile: progress.governmentId,
       expired: progress.governmentIdExpired,
       verified: progress.governmentIdVerified,
-    },
-    {
-      id: 'coi',
-      label: 'Certificate of Insurance',
-      onFile: Boolean(guard.insurancePolicy?.documentUrl),
-      verified: guardHasValidInsurance(guard),
     },
     {
       id: 'bsis-guard-card',
@@ -127,7 +130,7 @@ export function CertBadgeRow({ guard, showCaBaseline = true, jobState = 'CA', cl
 
       {supplemental.length > 0 && (
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-brand-text-muted mb-2">Additional qualifications</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-brand-text-muted mb-2">Additional documents & qualifications (optional)</p>
           <div className="flex flex-wrap gap-1.5">
             {(max != null ? supplemental.slice(0, Math.max(0, max - requiredRows.length)) : supplemental).map(({ id, label, verified }) => (
               <span

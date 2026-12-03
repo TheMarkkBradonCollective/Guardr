@@ -55,7 +55,7 @@ Full manual: [Client User Manual](./client-user-manual.md)
 You are an **independent contractor** using Guardr to find clients. You do **not** work for Guardr.
 
 1. Choose **I'm a licensed guard (contractor)** under **I want to work** and create a guard account.
-2. On the **activation screen**, upload the five required credentials while staff reviews your application.
+2. On the **activation screen**, upload the four required credentials while staff reviews your application (a COI is optional — add it anytime under Additional documents).
 3. Wait for **application approval**, then **credential verification** → **active**.
 4. Install the **Guard app** from **Downloads** (website account) or [guardr.co/download](https://www.guardr.co/download).
 5. In the **Guard app**: open **Pay** → connect your bank (Stripe Connect).

@@ -100,10 +100,11 @@ export function listExpiredCredentialsForEnforcement(
     resolveInsuranceStatus(policy) === 'expired' &&
     (policy.status === 'verified' || policy.status === 'expired')
   ) {
+    // COI is optional — an expired certificate prompts an update but never blocks work.
     items.push({
       kind: 'coi',
       label: 'Certificate of Insurance',
-      blocksWork: true,
+      blocksWork: false,
     });
   }
 
@@ -156,18 +157,7 @@ export function guardExpiredRequiredWorkCredentialUnresolved(
     return true;
   }
 
-  const policy = guard.insurancePolicy;
-  if (policy?.updateRequestedAt && !guardHasValidInsurance(guard)) {
-    return true;
-  }
-  if (
-    policy &&
-    guardInsuranceSubmitted(guard) &&
-    resolveInsuranceStatus(policy) === 'expired' &&
-    !guardHasValidInsurance(guard)
-  ) {
-    return true;
-  }
+  // COI (and other optional documents) never restrict an account when expired.
 
   if (guardHasExpiredGuardCard(guard, state) && !guardHasVerifiedGuardCard(guard, state)) {
     return true;

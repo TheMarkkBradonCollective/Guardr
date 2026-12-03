@@ -313,7 +313,7 @@ export interface ApplicationSnapshotCredentialStep {
 
 const STEP_LABELS: Record<ApplicationCredentialSnapshotKey, string> = {
   'gov-id': 'Government ID',
-  coi: 'Certificate of Insurance',
+  coi: 'Certificate of Insurance (optional)',
   'guard-card': 'BSIS Guard Card',
   'mandatory-training': 'Mandatory training (PTA/UOF)',
   ce: 'Continued Education',

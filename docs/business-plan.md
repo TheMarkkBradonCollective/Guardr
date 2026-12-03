@@ -765,7 +765,7 @@ At base case unit economics (~$9.67 net revenue per shift after staff share and 
 |------------|----------|-------|
 | Government ID | Yes | Driver's license or passport |
 | BSIS Guard Card | Yes | Active registration |
-| Certificate of Insurance (COI) | Yes | General liability |
+| Certificate of Insurance (COI) | Optional | General liability — Additional documents |
 | Power to Arrest / Use of Force | Yes | BSIS-approved training |
 | 32-hour BSIS training block | Yes | 9 certificates |
 | Firearm permit | Optional | Armed jobs only |

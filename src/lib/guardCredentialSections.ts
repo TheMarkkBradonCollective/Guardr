@@ -136,7 +136,7 @@ const SECTION_META: Record<
   },
   coi: {
     title: 'Certificate of Insurance (COI)',
-    subtitle: 'General liability insurance — required for profile approval and marketplace work.',
+    subtitle: 'Optional general liability insurance — never blocks profile approval or marketplace work.',
     category: 'industry',
   },
   'bsis-pta-uof': {

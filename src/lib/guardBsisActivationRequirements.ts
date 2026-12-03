@@ -7,7 +7,7 @@ import {
 /** Official California BSIS guard training regulation page. */
 export const BSIS_OFFICIAL_TRAINING_URL = 'https://www.bsis.ca.gov/industries/g_train.shtml';
 
-export const GUARD_ACTIVATION_REQUIREMENT_COUNT = 5;
+export const GUARD_ACTIVATION_REQUIREMENT_COUNT = 4;
 
 export interface GuardActivationRequirement {
   key: string;
@@ -15,17 +15,12 @@ export interface GuardActivationRequirement {
   detail: string;
 }
 
-/** The five credentials Guardr verifies before a guard account activates. */
+/** The four credentials Guardr verifies before a guard account activates. COI is an optional document. */
 export const GUARD_ACTIVATION_REQUIREMENTS: GuardActivationRequirement[] = [
   {
     key: 'gov-id',
     label: 'Government ID',
     detail: 'Front, back, selfie, state, number, and expiration — staff verify before you can work.',
-  },
-  {
-    key: 'coi',
-    label: 'Certificate of Insurance (COI)',
-    detail: 'General liability insurance — required for profile approval and marketplace work.',
   },
   {
     key: 'guard-card',
@@ -44,6 +39,54 @@ export const GUARD_ACTIVATION_REQUIREMENTS: GuardActivationRequirement[] = [
       'All 9 course certificates from your school’s 32-hour first-year package — after PTA/UOF. Turn certificates in to your employer; BSIS does not collect them.',
   },
 ];
+
+/**
+ * Optional documents a guard may add from the profile's Additional documents section.
+ * None of these block registration, profile completion, or marketplace participation.
+ */
+export const GUARD_ADDITIONAL_DOCUMENT_KEYS = [
+  'coi',
+  'additional-insurance',
+  'license-or-certification',
+] as const;
+
+export type GuardAdditionalDocumentKey = (typeof GUARD_ADDITIONAL_DOCUMENT_KEYS)[number];
+
+export interface GuardAdditionalDocumentRequirement {
+  key: GuardAdditionalDocumentKey;
+  label: string;
+  detail: string;
+}
+
+export const GUARD_ADDITIONAL_DOCUMENTS: GuardAdditionalDocumentRequirement[] = [
+  {
+    key: 'coi',
+    label: 'Certificate of Insurance (COI)',
+    detail:
+      'Optional general liability certificate — upload whenever you carry a policy, replace an expired one, or staff requests an update. Not required to sign up, complete your profile, or work Guardr jobs.',
+  },
+  {
+    key: 'additional-insurance',
+    label: 'Additional insurance documents',
+    detail:
+      'Vehicle/auto insurance, professional liability (E&O), or other coverage you want clients to see. Optional.',
+  },
+  {
+    key: 'license-or-certification',
+    label: 'Licenses and certifications',
+    detail:
+      'BSIS permits, firearms permits, and other licenses beyond the required activation credentials. Optional extras.',
+  },
+];
+
+export function getGuardAdditionalDocuments(): GuardAdditionalDocumentRequirement[] {
+  return [...GUARD_ADDITIONAL_DOCUMENTS];
+}
+
+export const ADDITIONAL_DOCUMENTS_SECTION_TITLE = 'Additional documents';
+
+export const ADDITIONAL_DOCUMENTS_SECTION_BODY =
+  'Optional proof you can add to your profile now or later — a Certificate of Insurance (COI), extra insurance coverage, and licenses or certifications. Guardr never blocks your account for a missing optional document. A COI you upload is your own policy with your own carrier: Signature Security Specialist, LLC does not insure independent guards or vendors, and adding a COI never places you on its policy.';
 
 export interface CePackageCourse {
   catalogId: string;
@@ -71,22 +114,17 @@ export const BSIS_TERMINOLOGY_NOTE =
 export const BSIS_EMPLOYER_CERT_NOTE =
   'Course completion certificates are kept by your employer on file — not submitted to BSIS. Upload each certificate here so Guardr staff can verify marketplace eligibility.';
 
-/** Why Guardr collects five activation credentials before marketplace access. */
+/** Why Guardr collects four required activation credentials before marketplace access. */
 export const MARKETPLACE_ELIGIBILITY_WHY_TITLE = 'Why Guardr asks for all of this';
 
 export const MARKETPLACE_ELIGIBILITY_WHY_BODY =
-  'Clients hire independent security professionals through Guardr — not a traditional employer. That means you are responsible for your own compliance, insurance, and training records. We verify each item before activation so clients know every guard on the marketplace meets California BSIS requirements and carries proof of general liability coverage.';
+  'Clients hire independent security professionals through Guardr — not a traditional employer. That means you are responsible for your own compliance and training records. We verify each item before activation so clients know every guard on the marketplace meets California BSIS requirements. Insurance coverage is between you and your carrier — Guardr does not require it to activate, though clients often ask to see it.';
 
 export const MARKETPLACE_ELIGIBILITY_WHY_POINTS: { title: string; detail: string }[] = [
   {
     title: 'Government ID',
     detail:
       'Confirms who you are before anyone can work under your profile. Staff match your ID to your guard card and training certificates.',
-  },
-  {
-    title: 'Certificate of Insurance (COI)',
-    detail:
-      'General liability insurance protects you and the client if something goes wrong on a job. A current COI is required for profile approval and marketplace work — most independent guards purchase their own policy.',
   },
   {
     title: 'BSIS Guard Card',

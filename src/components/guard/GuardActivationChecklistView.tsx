@@ -72,7 +72,7 @@ export function GuardActivationChecklistView({ guard, compact = false }: GuardAc
           Guard card {checklist.guardCardVerified ? 'verified' : checklist.guardCardSubmitted ? 'pending' : 'needed'}
         </WfBadge>
         <WfBadge tone={guardHasValidInsurance(guard) ? 'success' : guard.insurancePolicy?.documentUrl ? 'warning' : 'default'}>
-          COI {guardHasValidInsurance(guard) ? 'verified' : guard.insurancePolicy?.documentUrl ? 'pending' : 'needed'}
+          COI optional{guardHasValidInsurance(guard) ? ' · verified' : guard.insurancePolicy?.documentUrl ? ' · pending' : ''}
         </WfBadge>
         <WfBadge tone={guardMeetsMandatoryTraining(guard) ? 'success' : 'default'}>
           PTA/UOF {guardMeetsMandatoryTraining(guard) ? 'on file' : 'needed'}
@@ -106,13 +106,8 @@ export function GuardActivationChecklistView({ guard, compact = false }: GuardAc
           }
         />
         <StepRow
-          done={coi.done}
-          label="2. Certificate of Insurance (COI) — required for profile approval"
-          detail={coi.detail}
-        />
-        <StepRow
           done={guardMeetsLevel1(guard)}
-          label="3. BSIS Guard Card — required to work"
+          label="2. BSIS Guard Card — required to work"
           detail={
             guardMeetsLevel1(guard)
               ? approved
@@ -127,7 +122,7 @@ export function GuardActivationChecklistView({ guard, compact = false }: GuardAc
         />
         <StepRow
           done={guardMeetsMandatoryTraining(guard)}
-          label="4. Mandatory training (PTA/UOF) — required to work"
+          label="3. Mandatory training (PTA/UOF) — required to work"
           detail={
             guardMeetsMandatoryTraining(guard)
               ? 'PTA/UOF mandatory training on file'
@@ -136,12 +131,16 @@ export function GuardActivationChecklistView({ guard, compact = false }: GuardAc
         />
         <StepRow
           done={guardMeetsContinuingEducation(guard)}
-          label="5. Continued Education (32-hour BSIS CE package) — required to work"
+          label="4. Continued Education (32-hour BSIS CE package) — required to work"
           detail={
             guardMeetsContinuingEducation(guard)
               ? `All ${progress.total32HourCourses} Continued Education courses on file`
               : `Upload the 32-hour CE package (${progress.uploaded32HourCount} of ${progress.total32HourCourses} on file)`
           }
+        />
+        <OptionalNote
+          label="Additional documents (optional)"
+          detail={`Certificate of Insurance (COI) — ${coi.detail} Add it anytime from Credentials; Guardr never blocks approval for a missing COI.`}
         />
         <OptionalNote
           label="8-hr refresher & extras (optional)"

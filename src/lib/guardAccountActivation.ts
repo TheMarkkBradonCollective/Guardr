@@ -23,11 +23,7 @@ import {
   guardIdVerificationSubmissionReady,
   isIdExpired,
 } from './guardIdentityVerification';
-import {
-  buildInsuranceSubmissionBlockers,
-  guardHasInsuranceSubmitted,
-  guardHasValidInsurance,
-} from './guardInsurance';
+import { guardHasInsuranceSubmitted, guardHasValidInsurance } from './guardInsurance';
 import {
   GUARD_CREDENTIAL_RESTRICTED_LABEL,
   isGuardCredentialExpiryRestricted,
@@ -72,13 +68,14 @@ export interface GuardActivationChecklist {
   idVerified: boolean;
   guardCardSubmitted: boolean;
   guardCardVerified: boolean;
+  /** Optional document status — a missing COI never blocks activation. */
   insuranceSubmitted: boolean;
   insuranceVerified: boolean;
-  /** Guard-facing — all five activation credentials verified. */
+  /** Guard-facing — all four required activation credentials verified. */
   canActivate: boolean;
   /** Staff can approve the application (pending → approved). */
   canStaffApprove: boolean;
-  /** Approved guard with all five credentials verified — account activates automatically. */
+  /** Approved guard with all four credentials verified — account activates automatically. */
   canStaffActivate: boolean;
   /** Blockers for approving the guard application. */
   staffApprovalBlockers: string[];
@@ -180,15 +177,6 @@ function buildIdVerificationBlockers(guard: SecurityGuard): string[] {
   return [];
 }
 
-function buildInsuranceVerificationBlockers(guard: SecurityGuard): string[] {
-  const submissionBlockers = buildInsuranceSubmissionBlockers(guard);
-  if (submissionBlockers.length > 0) return submissionBlockers;
-  if (!guardHasValidInsurance(guard)) {
-    return ['Certificate of Insurance awaiting staff verification'];
-  }
-  return [];
-}
-
 function buildMandatoryTrainingVerificationBlockers(guard: SecurityGuard): string[] {
   const submissionBlockers = buildMandatoryTrainingSubmissionBlockers(guard);
   if (submissionBlockers.length > 0) return submissionBlockers;
@@ -210,7 +198,6 @@ function buildContinuingEducationVerificationBlockers(guard: SecurityGuard): str
 function buildCredentialActivationBlockers(guard: SecurityGuard, state = 'CA'): string[] {
   const identityBlockers = [
     ...buildIdVerificationBlockers(guard),
-    ...buildInsuranceVerificationBlockers(guard),
     ...buildGuardCardVerificationBlockers(guard, state),
     ...buildMandatoryTrainingVerificationBlockers(guard),
   ];
@@ -296,7 +283,7 @@ export function guardCanStaffApproveProfile(guard: SecurityGuard, state = 'CA'):
   return getGuardActivationChecklist(guard).canStaffApprove;
 }
 
-/** Approved → active: all five activation credentials on file. */
+/** Approved → active: all four required activation credentials on file. */
 export function guardCanStaffActivateAccount(guard: SecurityGuard, state = 'CA'): boolean {
   if (guard.isStaff) return false;
   if (!isGuardAccountApproved(guard)) return false;
@@ -506,7 +493,7 @@ export function guardActivationSummaryLabel(guard: SecurityGuard): string {
 }
 
 /**
- * Returns the active guard patch when an approved guard has all five credentials verified.
+ * Returns the active guard patch when an approved guard has all four required credentials verified.
  * @deprecated Use buildAutoGuardActivationPatch from guardAutoActivation.ts
  */
 export function buildMarketplaceEligibilityActivation(

@@ -1,6 +1,5 @@
 import { SecurityGuard } from '../types';
 import { getGuardActivationChecklist } from './guardAccountActivation';
-import { guardInsuranceActivationDetail, guardInsuranceSubmitted } from './guardInsurance';
 import {
   getQualificationProgress,
   guardHasVerifiedIdForWork,
@@ -9,7 +8,8 @@ import {
   guardMeetsMandatoryTraining,
 } from './guardQualification';
 
-export const GUARD_APPLICATION_REQUIREMENT_COUNT = 5;
+/** ID, guard card, mandatory training (PTA/UOF), and Continued Education. COI is optional. */
+export const GUARD_APPLICATION_REQUIREMENT_COUNT = 4;
 
 export interface GuardApplicationProgress {
   percent: number;
@@ -24,15 +24,13 @@ function requirementPoints(done: boolean, partial: boolean, weight: number): num
   return 0;
 }
 
-/** Guard-facing % complete for marketplace eligibility application (5 required items). */
+/** Guard-facing % complete for marketplace eligibility application (4 required items). */
 export function getGuardApplicationProgress(guard: SecurityGuard, state = 'CA'): GuardApplicationProgress {
   const checklist = getGuardActivationChecklist(guard, state);
-  const coi = guardInsuranceActivationDetail(guard);
   const qual = getQualificationProgress(guard, state);
   const stepWeight = 100 / GUARD_APPLICATION_REQUIREMENT_COUNT;
 
   const idDone = guardHasVerifiedIdForWork(guard);
-  const coiDone = coi.done;
   const cardDone = guardMeetsLevel1(guard, state);
   const mandatoryDone = guardMeetsMandatoryTraining(guard);
   const ceDone = guardMeetsContinuingEducation(guard);
@@ -51,7 +49,6 @@ export function getGuardApplicationProgress(guard: SecurityGuard, state = 'CA'):
     Math.min(
       100,
       requirementPoints(idDone, !idDone && checklist.idSubmitted, stepWeight) +
-        requirementPoints(coiDone, !coiDone && guardInsuranceSubmitted(guard), stepWeight) +
         requirementPoints(cardDone, !cardDone && checklist.guardCardSubmitted, stepWeight) +
         requirementPoints(
           mandatoryDone,
@@ -62,9 +59,7 @@ export function getGuardApplicationProgress(guard: SecurityGuard, state = 'CA'):
     )
   );
 
-  const completedRequirements = [idDone, coiDone, cardDone, mandatoryDone, ceDone].filter(
-    Boolean
-  ).length;
+  const completedRequirements = [idDone, cardDone, mandatoryDone, ceDone].filter(Boolean).length;
 
   return {
     percent,

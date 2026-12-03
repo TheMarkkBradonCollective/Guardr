@@ -3,11 +3,13 @@ import { canModifyStaffMember } from './permissions';
 import { getGuardUserStatus } from './accountStatus';
 import { getGuardActivationChecklist } from './guardAccountActivation';
 
-/** Tracks independent-contractor guard compliance items staff must verify (#1046). */
+/**
+ * Tracks independent-contractor guard compliance items staff must verify (#1046).
+ * COI is an optional document and is not a compliance gap.
+ */
 export type GuardContractorComplianceItem =
   | 'government_id'
   | 'guard_card'
-  | 'coi'
   | 'background_check'
   | 'active_status';
 
@@ -16,7 +18,6 @@ export function listGuardContractorComplianceGaps(guard: SecurityGuard): GuardCo
   const gaps: GuardContractorComplianceItem[] = [];
   if (!checklist.idVerified) gaps.push('government_id');
   if (!checklist.guardCardVerified) gaps.push('guard_card');
-  if (!checklist.insuranceVerified) gaps.push('coi');
   if (!guard.backgroundChecked) gaps.push('background_check');
   if (getGuardUserStatus(guard) !== 'active') gaps.push('active_status');
   return gaps;

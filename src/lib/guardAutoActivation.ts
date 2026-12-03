@@ -2,14 +2,14 @@ import { SecurityGuard } from '../types';
 import { isGuardAccountApproved } from './accountStatus';
 import { guardAccountActivationBlockers } from './guardAccountActivation';
 
-/** Approved guard with all five activation credentials staff-verified. */
+/** Approved guard with all four required activation credentials staff-verified. COI is optional. */
 export function guardReadyForAutoActivation(guard: SecurityGuard, state = 'CA'): boolean {
   if (guard.isStaff) return false;
   if (!isGuardAccountApproved(guard)) return false;
   return guardAccountActivationBlockers(guard, state).length === 0;
 }
 
-/** Promote an approved guard to active once all five credentials are verified. */
+/** Promote an approved guard to active once all four required credentials are verified. */
 export function buildAutoGuardActivationPatch(
   guard: SecurityGuard,
   state = 'CA'

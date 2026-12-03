@@ -5,7 +5,7 @@ import {
   guardMeetsRateRequirement,
   shouldSkipStaffGuardReview,
 } from './guardMarketplace.ts';
-import { buildInsuranceApprovalBlockers, isUserSubmittedPendingInsurance } from './guardInsurance.ts';
+import { isUserSubmittedPendingInsurance } from './guardInsurance.ts';
 
 const baseGuard = {
   id: 'g1',
@@ -116,10 +116,29 @@ const stripeJob = {
 } as SecurityRequest;
 
 describe('shouldSkipStaffGuardReview', () => {
-  it('skips staff review for verified insured active guards on card jobs', () => {
+  it('skips staff review for verified active guards on card jobs', () => {
     assert.equal(
       shouldSkipStaffGuardReview(baseGuard, stripeJob, { verifiedSelfServeEnabled: true }),
       true
+    );
+  });
+
+  it('does not require a COI to skip staff review', () => {
+    const guardWithoutCoi = { ...baseGuard, insurancePolicy: undefined };
+    assert.equal(
+      shouldSkipStaffGuardReview(guardWithoutCoi, stripeJob, { verifiedSelfServeEnabled: true }),
+      true
+    );
+  });
+
+  it('still blocks self-serve when the account is not active', () => {
+    assert.equal(
+      shouldSkipStaffGuardReview(
+        { ...baseGuard, userStatus: 'approved' },
+        stripeJob,
+        { verifiedSelfServeEnabled: true }
+      ),
+      false
     );
   });
 
@@ -134,12 +153,7 @@ describe('shouldSkipStaffGuardReview', () => {
   });
 });
 
-describe('buildInsuranceApprovalBlockers', () => {
-  it('blocks approval when COI is missing', () => {
-    const blockers = buildInsuranceApprovalBlockers({});
-    assert.ok(blockers.some((b) => b.includes('Certificate of Insurance')));
-  });
-});
+
 
 describe('pending COI approvals', () => {
   it('includes guard-submitted pending COI in the review queue', () => {

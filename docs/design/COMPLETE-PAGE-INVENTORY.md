@@ -229,21 +229,20 @@ No destinations on any surface. Standalone gate in `App.tsx` L14248: header with
 | (new) | `pending` | sign-up | Activation screen "Application under review"; checklist in read-only/locked state after submit; "Complete application" header (`GUARD_TAB_TITLES.activation`) |
 | `pending` | `pending` + revision requested | staff "request revision" (`guardAccountDatabaseErrorMessage` action `revision`) | title "Update your application"; `revisionOpen` unlocks Profile edit; Profile hidden/dead-linked otherwise (3f) |
 | `pending` | `approved` | staff approve (staff-side action; roles not traced here) | title "Upload activation credentials" -> "Complete activation credentials"; "Contact support"/"Open activation support chat" appears; Support tab route allowed |
-| `approved` | `active` | `guardAutoActivation.ts`: all 5 credentials verified (`canActivate` in `guardAccountActivation.ts`). The Stripe return handler (`App.tsx` L12852) calls `withAutoStaffActivation` but only for profiles with `g.isStaff`, so for guards it only redirects to Pay + toast | app unlocks; nav appears; Activation tab -> map |
+| `approved` | `active` | `guardAutoActivation.ts`: all 4 required credentials verified (`canActivate` in `guardAccountActivation.ts`). A COI never blocks this transition. The Stripe return handler (`App.tsx` L12852) calls `withAutoStaffActivation` but only for profiles with `g.isStaff`, so for guards it only redirects to Pay + toast | app unlocks; nav appears; Activation tab -> map |
 | `active` | `active` restricted | `credentialExpiryRestricted` set by `guardCredentialExpiryEnforcement.ts` (mechanism/cron not traced) | `GuardCredentialGraceBanner`; work-blocked banner; must re-upload |
 | any | `suspended` / `blocked` | staff | "Account Suspended/Blocked" card (only on settings/support/guide tabs); otherwise Activation screen (2a) |
 
-#### 4c. The five activation credentials (`GuardActivationUploadChecklist`)
+#### 4c. The four required activation credentials (`GuardActivationUploadChecklist`)
 | # | Credential | Sheet/Modal | Component |
 |---|---|---|---|
 | 1 | Government ID (front/back/selfie photos) | `GuardIdDetailModal` | `src/components/profile/GuardIdItemCard.tsx`, `GuardIdentityVerificationPanel.tsx`, `GuardIdPhotoRow.tsx`, `IdVerificationImageModal.tsx` |
-| 2 | Certificate of insurance (COI) | `GuardCoiUploadSheet` / `GuardCoiDetailModal` | `src/components/profile/GuardCoiItemCard.tsx` |
-| 3 | BSIS guard card | `GuardCardPanel` (`activationFormOnly`) | `src/components/profile/GuardCardPanel.tsx` |
-| 4 | PTA / UOF mandatory training | `GuardPtaUofPanel` | `src/components/guard/GuardPtaUofPanel.tsx` |
-| 5 | 32-hour CE courses | `GuardThirtyTwoHourPanel` | `src/components/guard/GuardThirtyTwoHourPanel.tsx` |
-| opt | Optional credentials | `GuardOptionalCredentialAddSheet` | `src/components/guard/GuardOptionalCredentialAddSheet.tsx` |
-Each step status is locked after submission (`beginActivationUploadSession`); `getGuardApplicationProgress` drives the progress bar on `AccountPendingScreen`; `GuardBsisRequirementsReference` is the on-screen BSIS reference; manuals download block at the foot (`UserManualDownloads`).
-Inconsistent copy: Activation subtitle says staff "manually activate"; `guardWorkBlockedMessage` and the manual say activation is automatic once all five are verified.
+| 2 | BSIS guard card | `GuardCardPanel` (`activationFormOnly`) | `src/components/profile/GuardCardPanel.tsx` |
+| 3 | PTA / UOF mandatory training | `GuardPtaUofPanel` | `src/components/guard/GuardPtaUofPanel.tsx` |
+| 4 | 32-hour CE courses | `GuardThirtyTwoHourPanel` | `src/components/guard/GuardThirtyTwoHourPanel.tsx` |
+| opt | Additional documents — COI, extra insurance, licenses | `GuardCoiUploadSheet` / `GuardCoiDetailModal` / `GuardOptionalCredentialAddSheet` | `GuardAdditionalDocumentsSection.tsx`, `GuardCoiItemCard.tsx`, `GuardOptionalCredentialAddSheet.tsx` |
+Each step status is locked after submission (`beginActivationUploadSession`); `getGuardApplicationProgress` drives the progress bar on `AccountPendingScreen` (4 required items — COI excluded); `GuardBsisRequirementsReference` is the on-screen BSIS reference; manuals download block at the foot (`UserManualDownloads`).
+COI is an optional Additional documents entry: `guardAccountActivation` and `guardQualification` no longer gate approval, activation, or jobs on it.
 
 ---
 
@@ -464,7 +463,7 @@ Total guard pages counted: 99 rows (G-01..G-99) of which G-61, G-68, G-91 are pl
 | manual L155-159 | "Pay lets you submit a payout request (payout invoice)... Track status on Pay until Settled" | submit exists ("Send to my bank" + confirm); no status/history UI; only a count of open invoices |
 | manual L151 | "Pay -> Connect bank account" | sheet titled "Connect your bank" / "Finish bank setup" |
 | manual L57, L34 | pending/approved guards use the website activation screen; active guards need the app | matches for browser; but installed shells show activation inside the app too |
-| manual ~L82 | account activates automatically once all five verified | Activation screen subtitle still says staff "manually activate" |
+| manual ~L82 | account activates automatically once all four required credentials are verified (COI optional) | Activation screen subtitle still says staff "manually activate" |
 | manual L98 | "Preferences / Availability: work style and schedule windows" | Availability is device-local (localStorage), not enforced server-side |
 | manual L221-224 | Performance Overall / Standing / Driving | UI has tier hero + Standing/Driving tabs; Driving gated by approved vehicle + insurance (matches) |
 | `docs/CROSS_PLATFORM.md` L36 | Tablet "persistent rail + quick-switch strip" | no strip rendered |

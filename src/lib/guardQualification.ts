@@ -6,7 +6,6 @@ import {
   resolveCertCatalogId,
   BSIS_REFRESHER_CATALOG_ID,
 } from './certCatalog';
-import { guardInsuranceBlockedMessage } from './guardInsurance';
 
 export type GuardQualificationLevel = 'none' | 'pending' | 'active';
 
@@ -54,7 +53,6 @@ import {
   guardIdVerificationPhotosComplete,
   isIdExpired,
 } from './guardIdentityVerification';
-import { guardHasValidInsurance } from './guardInsurance';
 
 function normalizeWorkLicenseState(jobCityOrState?: string): string {
   return resolveGuardCardLicenseState(jobCityOrState);
@@ -69,7 +67,7 @@ export function getGuardDisplayStatus(guard: SecurityGuard, state = 'CA'): Guard
   return guardCanWorkFieldJobs(guard, licenseState) ? 'active' : 'inactive';
 }
 
-/** Active account with all five activation credentials verified (ID, COI, guard card, PTA/UOF mandatory training, CE courses). */
+/** Active account with all four required activation credentials verified (ID, guard card, PTA/UOF mandatory training, CE courses). COI is optional. */
 export function guardCanWorkFieldJobs(guard: SecurityGuard, state = 'CA'): boolean {
   const licenseState = normalizeWorkLicenseState(state);
   if (guard.isStaff) return false;
@@ -104,17 +102,17 @@ export function guardWorkBlockedMessage(guard: SecurityGuard, state = 'CA'): str
     if (!checklist.canActivate) {
       const blocker = checklist.staffApprovalBlockers[0];
       if (blocker) {
-        return `Upload all five activation credentials before staff can approve your profile — ${blocker}`;
+        return `Upload all four required activation credentials before staff can approve your profile — ${blocker}`;
       }
-      return 'Upload government ID, COI, guard card, PTA/UOF mandatory training, and Continued Education courses before staff can approve your profile.';
+      return 'Upload government ID, guard card, PTA/UOF mandatory training, and Continued Education courses before staff can approve your profile.';
     }
     if (isGuardAccountApproved(guard)) {
       if (guard.credentialExpiryRestricted) {
         return 'Account restricted — a required credential expired. Upload and verify the updated document to work jobs again.';
       }
-      return 'Your profile is approved — your account activates automatically once staff verify all five credentials.';
+      return 'Your profile is approved — your account activates automatically once staff verify all four required credentials.';
     }
-    return 'All five credentials are on file — awaiting profile approval by Guardr staff.';
+    return 'All four required credentials are on file — awaiting profile approval by Guardr staff.';
   }
   const userStatus = getGuardUserStatus(guard);
   if (userStatus === 'suspended') {
@@ -128,14 +126,12 @@ export function guardWorkBlockedMessage(guard: SecurityGuard, state = 'CA'): str
     if (checklist.staffApprovalBlockers.length > 0) {
       return checklist.staffApprovalBlockers[0];
     }
-    return 'Complete all five activation credentials in your profile before working jobs.';
+    return 'Complete all four required activation credentials in your profile before working jobs.';
   }
   if (!guardIdMatchesWorkLicenseState(guard, licenseState)) {
     const stateName = licenseState === 'CA' ? 'California' : licenseState;
     return `Your government ID must be issued by ${stateName} to work Guardr jobs in that state.`;
   }
-  const insuranceBlocked = guardInsuranceBlockedMessage(guard);
-  if (insuranceBlocked) return insuranceBlocked;
   return null;
 }
 

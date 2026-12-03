@@ -14,6 +14,8 @@ import {
   BSIS_OFFICIAL_TRAINING_URL,
   BSIS_TERMINOLOGY_NOTE,
   GUARD_ACTIVATION_REQUIREMENTS,
+  GUARD_ADDITIONAL_DOCUMENTS,
+  ADDITIONAL_DOCUMENTS_SECTION_TITLE,
   MARKETPLACE_ELIGIBILITY_WHY_BODY,
   MARKETPLACE_ELIGIBILITY_WHY_POINTS,
   MARKETPLACE_ELIGIBILITY_WHY_TITLE,
@@ -120,6 +122,25 @@ export function GuardBsisRequirementsReference({
                 );
               })}
             </ol>
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-brand-text-muted mb-2">
+                {ADDITIONAL_DOCUMENTS_SECTION_TITLE} (optional — add anytime)
+              </p>
+              <ul className="space-y-2">
+                {GUARD_ADDITIONAL_DOCUMENTS.map((item) => {
+                  const itemLinks = linksForRequirement(item.key);
+                  return (
+                    <li key={item.key} className="text-xs leading-relaxed">
+                      <span className="font-semibold text-brand-text">{item.label}</span>
+                      <span className="text-brand-text-muted"> — {item.detail}</span>
+                      {itemLinks.length > 0 && (
+                        <GuardCredentialResourceLinkList links={itemLinks} className="mt-1.5" />
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-wide text-brand-text-muted mb-2">
                 32-hour CE package courses (9 certificates)

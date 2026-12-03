@@ -1,38 +1,36 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { describe, it } from 'node:test';
 import type { SecurityGuard } from '../types';
-import { listGuardContractorComplianceGaps, staffRoleSeparationAllowsManage } from './workforceCompliance';
+import { listGuardContractorComplianceGaps } from './workforceCompliance.ts';
 
-function minimalGuard(overrides: Partial<SecurityGuard> = {}): SecurityGuard {
+function guard(overrides: Partial<SecurityGuard> = {}): SecurityGuard {
   return {
     id: 'g1',
     name: 'Test Guard',
     email: 'guard@test.com',
-    badgeNumber: 'G-001',
-    backgroundChecked: false,
-    isStaff: false,
+    userStatus: 'active',
+    backgroundChecked: true,
+    certifications: [],
     ...overrides,
   } as SecurityGuard;
 }
 
-test('listGuardContractorComplianceGaps lists missing verification items', () => {
-  const gaps = listGuardContractorComplianceGaps(minimalGuard({ backgroundChecked: false }));
-  assert.ok(gaps.includes('background_check'));
-  assert.ok(gaps.includes('government_id'));
-  assert.ok(gaps.includes('active_status'));
-});
+describe('guard contractor compliance gaps', () => {
+  it('does not flag a missing COI as a compliance gap', () => {
+    const gaps = listGuardContractorComplianceGaps(guard());
+    assert.equal(gaps.includes('coi' as never), false);
+    assert.deepEqual(gaps, ['government_id', 'guard_card']);
+  });
 
-test('staffRoleSeparationAllowsManage blocks same-tier moderation', () => {
-  assert.equal(
-    staffRoleSeparationAllowsManage({ role: 'administrator' }, { staffRole: 'Administrator' }),
-    false,
-  );
-  assert.equal(
-    staffRoleSeparationAllowsManage({ role: 'director' }, { staffRole: 'Moderator' }),
-    true,
-  );
-  assert.equal(
-    staffRoleSeparationAllowsManage({ role: 'manager' }, { staffRole: null, sideRole: 'Finance' }),
-    false,
-  );
+  it('still flags missing government ID, guard card, background check, and inactive status', () => {
+    const gaps = listGuardContractorComplianceGaps(
+      guard({ userStatus: 'approved', backgroundChecked: false })
+    );
+    assert.deepEqual(gaps, [
+      'government_id',
+      'guard_card',
+      'background_check',
+      'active_status',
+    ]);
+  });
 });

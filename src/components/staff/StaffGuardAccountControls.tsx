@@ -75,7 +75,7 @@ export function StaffGuardAccountControls({
   const runActivateAccount = async () => {
     if (!onUpdateUserStatus) return;
     if (!guardCanStaffActivateAccount(guard)) {
-      showAppToast('Verify all five activation credentials before activating this account.', {
+      showAppToast('Verify all four required activation credentials before activating this account.', {
         tone: 'error',
       });
       return;
@@ -141,7 +141,7 @@ export function StaffGuardAccountControls({
           className="staff-action-btn--ok"
           disabled={actionPending}
           onClick={() => void runActivateAccount()}
-          title="Activate marketplace access — all five credentials are verified"
+          title="Activate marketplace access — all four required credentials are verified"
         >
           Activate account
         </AppButton>

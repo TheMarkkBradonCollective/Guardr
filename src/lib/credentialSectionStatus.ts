@@ -98,7 +98,7 @@ export function getCoiSectionStatus(guard: SecurityGuard, staffMode = false): Cr
   }
   if (uploadStatus === 'listed') {
     return staffMode
-      ? { label: 'Listed — COI document required', tone: 'warning' }
+      ? { label: 'Listed — document photo missing', tone: 'warning' }
       : notListedOrOnFileStatus();
   }
   if (uploadStatus === 'on-file') {
