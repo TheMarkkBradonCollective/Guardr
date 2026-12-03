@@ -93,7 +93,7 @@ export function getCoiCredentialVerificationBadgeClass(guard: Pick<SecurityGuard
   return 'border-brand-border bg-brand-surface-elevated text-brand-text-muted';
 }
 
-/** Guard-facing activation checklist copy for COI. */
+/** Guard-facing optional document copy for COI — never blocks activation. */
 export function guardInsuranceActivationDetail(guard: Pick<SecurityGuard, 'insurancePolicy'>): {
   done: boolean;
   detail: string;
@@ -105,25 +105,25 @@ export function guardInsuranceActivationDetail(guard: Pick<SecurityGuard, 'insur
   if (!policy || policy.status === 'not_submitted' || !policy.documentUrl?.trim()) {
     return {
       done: false,
-      detail: 'Upload your general liability Certificate of Insurance (COI)',
+      detail: 'Optional — add your general liability Certificate of Insurance (COI) anytime',
     };
   }
   const status = resolveInsuranceStatus(policy);
   if (status === 'pending') {
-    return { done: false, detail: 'Submitted — awaiting staff verification' };
+    return { done: false, detail: 'Submitted — awaiting staff review' };
   }
   if (status === 'rejected') {
     return {
       done: false,
       detail: policy.rejectionReason
-        ? `Rejected — ${policy.rejectionReason}`
-        : 'Rejected — upload an updated COI',
+        ? `Update requested — ${policy.rejectionReason}`
+        : 'Update requested — upload a current COI',
     };
   }
   if (status === 'expired') {
-    return { done: false, detail: 'Expired — upload a current COI' };
+    return { done: false, detail: 'On file — expired. Replace it with a current COI.' };
   }
-  return { done: false, detail: 'Upload your Certificate of Insurance' };
+  return { done: false, detail: 'Add your Certificate of Insurance' };
 }
 
 export function guardHasInsuranceSubmitted(guard: Pick<SecurityGuard, 'insurancePolicy'>): boolean {
@@ -150,40 +150,6 @@ export function getPendingInsuranceReviews(guards: SecurityGuard[]): SecurityGua
   return guards.filter(isUserSubmittedPendingInsurance);
 }
 
-export function buildInsuranceSubmissionBlockers(
-  guard: Pick<SecurityGuard, 'insurancePolicy'>
-): string[] {
-  const policy = guard.insurancePolicy;
-  const blockers: string[] = [];
-
-  if (!guardHasInsuranceSubmitted(guard)) {
-    blockers.push(
-      'Certificate of Insurance not on file — general liability COI required for independent contractors'
-    );
-    return blockers;
-  }
-
-  const status = resolveInsuranceStatus(policy!);
-  if (status === 'rejected') {
-    blockers.push(
-      policy?.rejectionReason
-        ? `Insurance COI rejected — ${policy.rejectionReason}`
-        : 'Insurance COI rejected — guard must upload an updated certificate'
-    );
-  } else if (status === 'expired') {
-    blockers.push('Insurance COI has expired — guard must upload a current certificate');
-  }
-
-  return blockers;
-}
-
-/** @deprecated Use buildInsuranceSubmissionBlockers — verification is for client trust, not approval. */
-export function buildInsuranceApprovalBlockers(
-  guard: Pick<SecurityGuard, 'insurancePolicy'>
-): string[] {
-  return buildInsuranceSubmissionBlockers(guard);
-}
-
 /** Guards may edit COI only before first submit, after rejection/expiry, or when staff requested an update. */
 export function guardCoiCanGuardEdit(guard: Pick<SecurityGuard, 'insurancePolicy'>): boolean {
   const policy = guard.insurancePolicy;
@@ -199,26 +165,13 @@ export function guardCoiCanGuardEdit(guard: Pick<SecurityGuard, 'insurancePolicy
 export const COI_SUBMITTED_LOCKED_MESSAGE =
   'Certificate of Insurance is locked after submission. Staff must request an update before you can change it.';
 
-export function guardInsuranceBlockedMessage(guard: Pick<SecurityGuard, 'insurancePolicy'>): string | null {
-  const policy = guard.insurancePolicy;
-  if (!policy || policy.status === 'not_submitted') {
-    return 'Upload a current Certificate of Insurance (general liability) before your profile can be approved or you can apply to jobs.';
-  }
-  const status = resolveInsuranceStatus(policy);
-  if (status === 'pending') {
-    return 'Your insurance certificate is on file — staff verification is shown to clients for trust.';
-  }
-  if (status === 'rejected') {
-    return policy.rejectionReason
-      ? `Insurance certificate rejected: ${policy.rejectionReason}`
-      : 'Your insurance certificate was rejected — upload an updated COI in Credentials.';
-  }
-  if (status === 'expired') {
-    return 'Your insurance certificate has expired — upload a current COI in Credentials.';
-  }
-  if (status !== 'verified') {
-    return 'A verified insurance certificate is required before applying to jobs.';
-  }
+/**
+ * COI is an optional document — it never blocks approval, activation, or job applications.
+ * Kept for callers that still show a friendly nudge under Additional documents.
+ */
+export function guardInsuranceBlockedMessage(
+  _guard: Pick<SecurityGuard, 'insurancePolicy'>
+): string | null {
   return null;
 }
 

@@ -1325,7 +1325,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_guard_insurance_policies_guard_id
   ON guard_insurance_policies (guard_id);
 
 COMMENT ON TABLE guard_insurance_policies IS
-  'Guard general liability COI — required for marketplace profile approval and jobs';
+  'Guard general liability COI — optional document; missing or expired COI never blocks signup, profile approval, activation, or jobs';
 
 ALTER TABLE guard_insurance_policies ADD COLUMN IF NOT EXISTS update_requested_at TIMESTAMPTZ;
 ALTER TABLE guard_insurance_policies ADD COLUMN IF NOT EXISTS update_request_note TEXT;

@@ -14,6 +14,7 @@ import { GuardPtaUofPanel } from '../guard/GuardPtaUofPanel';
 import { GuardThirtyTwoHourPanel } from '../guard/GuardThirtyTwoHourPanel';
 import { GuardCardPanel } from './GuardCardPanel';
 import { GuardCoiItemCard } from './GuardCoiItemCard';
+import { GuardAdditionalDocumentsSection } from './GuardAdditionalDocumentsSection';
 import { GuardVehicleInsuranceItemCard } from './GuardVehicleInsuranceItemCard';
 import { GuardIdItemCard } from './GuardIdItemCard';
 import {
@@ -425,27 +426,29 @@ export function GuardCredentialsPanel({
           />
           {staffIdReview && <div className="-mt-2">{staffIdReview}</div>}
           {!guard.isStaff && (
-            <GuardCoiItemCard
-              guard={guard}
-              editing={editing}
-              staffMode={staffMode}
-              onSave={onSaveInsurance}
-              onReview={onReviewInsurance}
-              onViewFull={
-                certOverlayNav?.onViewFull
-                  ? () => certOverlayNav.onViewFull!(coiApprovalItemId(guard.id))
-                  : undefined
-              }
-              viewFullLabel={credentialViewFullLabel}
-              onEditFullPage={certOverlayNav?.onEditFullPage}
-            />
-          )}
-          {(onSaveVehicleInsurance || guard.vehicleInsurancePolicy) && (
-            <GuardVehicleInsuranceItemCard
-              guard={guard}
-              editing={editing}
-              onSave={onSaveVehicleInsurance}
-            />
+            <GuardAdditionalDocumentsSection guard={guard}>
+              <GuardCoiItemCard
+                guard={guard}
+                editing={editing}
+                staffMode={staffMode}
+                onSave={onSaveInsurance}
+                onReview={onReviewInsurance}
+                onViewFull={
+                  certOverlayNav?.onViewFull
+                    ? () => certOverlayNav.onViewFull!(coiApprovalItemId(guard.id))
+                    : undefined
+                }
+                viewFullLabel={credentialViewFullLabel}
+                onEditFullPage={certOverlayNav?.onEditFullPage}
+              />
+              {(onSaveVehicleInsurance || guard.vehicleInsurancePolicy) && (
+                <GuardVehicleInsuranceItemCard
+                  guard={guard}
+                  editing={editing}
+                  onSave={onSaveVehicleInsurance}
+                />
+              )}
+            </GuardAdditionalDocumentsSection>
           )}
           <GuardCardPanel
             guard={guard}

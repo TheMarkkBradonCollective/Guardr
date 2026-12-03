@@ -1,11 +1,11 @@
 import type { SecurityGuard, SecurityRequest } from '../types';
 import { isGuardAccountActive } from './guardAccountActivation';
-import { guardHasValidInsurance } from './guardInsurance';
 import { isGuardProfileApproved, isGuardTrusted } from './guardTrust';
 
 /**
  * Guards self-select jobs and apply directly to clients.
  * Staff review is reserved for disputes and safety exceptions only.
+ * A Certificate of Insurance is an optional document and never gates this decision.
  */
 export function shouldSkipStaffGuardReview(
   guard: SecurityGuard,
@@ -15,8 +15,7 @@ export function shouldSkipStaffGuardReview(
   if (isGuardTrusted(guard)) return true;
   if (options?.verifiedSelfServeEnabled === false) return false;
   if (!isGuardAccountActive(guard)) return false;
-  if (!isGuardProfileApproved(guard)) return false;
-  return guardHasValidInsurance(guard);
+  return isGuardProfileApproved(guard);
 }
 
 /** @deprecated Use shouldSkipStaffGuardReview */

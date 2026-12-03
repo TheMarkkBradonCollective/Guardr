@@ -540,7 +540,7 @@ Source code for all legal text: `src/lib/legalContent.ts`
 |------------|----------|
 | Government ID | Yes |
 | BSIS Guard Card | Yes |
-| Certificate of Insurance (COI) | Yes |
+| Certificate of Insurance (COI) | Optional (Additional documents) |
 | Power to Arrest / Use of Force | Yes |
 | 32-hour BSIS training block (9 certificates) | Yes |
 | Firearm permit | Optional (armed jobs) |

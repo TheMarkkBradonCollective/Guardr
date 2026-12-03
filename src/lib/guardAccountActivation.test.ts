@@ -9,6 +9,7 @@ import {
   getGuardRosterAccountLabel,
   getPendingGuardAccountReviews,
   guardActivationSummaryLabel,
+  guardAccountActivationBlockers,
   guardCanStaffActivateAccount,
   guardCanStaffApproveProfile,
   GUARD_PENDING_CREDENTIALS_LABEL,
@@ -216,7 +217,7 @@ describe('guard account activation gates', () => {
     );
   });
 
-  it('blocks automatic activation until all five credentials are verified', () => {
+  it('blocks automatic activation until all four required credentials are verified', () => {
     const guard = fullyVerifiedGuard({
       userStatus: 'approved',
       certifications: fullyVerifiedGuard().certifications.filter(
@@ -283,7 +284,7 @@ describe('guard account activation gates', () => {
     assert.equal(guardCanStaffActivateAccount(guard), false);
   });
 
-  it('treats guards as active when user_status is active and all five are verified', () => {
+  it('treats guards as active when user_status is active and all required credentials are verified', () => {
     const guard = fullyVerifiedGuard();
     assert.equal(isGuardAccountActive(guard), true);
     assert.equal(getGuardActivationChecklist(guard).canActivate, true);
@@ -341,6 +342,35 @@ describe('guard account activation gates', () => {
     });
     assert.equal(guardHasSubmittedItemsForStaffReview(guard), true);
     assert.equal(getPendingGuardAccountReviews([guard]).length, 1);
+  });
+
+  it('approves and activates a guard who never uploaded a COI', () => {
+    const guard = fullyVerifiedGuard({
+      userStatus: 'approved',
+      insurancePolicy: undefined,
+    });
+
+    assert.equal(getGuardActivationChecklist(guard).insuranceVerified, false);
+    assert.equal(guardCanStaffActivateAccount(guard), true);
+    assert.equal(isGuardAccountActive({ ...guard, userStatus: 'active' }), true);
+  });
+
+  it('keeps an expired COI from blocking an otherwise verified guard', () => {
+    const guard = fullyVerifiedGuard({
+      userStatus: 'approved',
+      insurancePolicy: {
+        id: 'ins-1',
+        guardId: 'g1',
+        carrier: 'Carrier',
+        policyNumber: 'POL-1',
+        expiryDate: '2020-01-01',
+        documentUrl: 'doc',
+        status: 'verified',
+      },
+    });
+
+    assert.equal(guardAccountActivationBlockers(guard).length, 0);
+    assert.equal(guardCanStaffActivateAccount(guard), true);
   });
 
   it('includes approved guards in activation queue while credentials remain unverified', () => {

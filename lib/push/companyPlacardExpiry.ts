@@ -15,7 +15,7 @@ const EXECUTIVE_ROLES = ['Founder', 'Owner', 'Director'];
 
 const PLACARD_CATALOG: { id: string; title: string; required: boolean }[] = [
   { id: 'business_entity_registration', title: 'Business Entity Registration', required: true },
-  { id: 'general_liability_insurance', title: 'General Liability Insurance (COI)', required: true },
+  { id: 'general_liability_insurance', title: 'General Liability Insurance (COI)', required: false },
   { id: 'professional_liability_insurance', title: 'Professional / E&O Liability Insurance', required: false },
   { id: 'workers_comp_insurance', title: "Workers' Compensation Insurance", required: false },
   { id: 'business_license', title: 'City / County Business License', required: false },

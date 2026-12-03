@@ -108,15 +108,16 @@ Training schools and BSIS use overlapping words. On the **official BSIS site**:
 
 Course completion certificates are **kept by your employer on file** — BSIS does not collect them. Upload each certificate to Guardr so staff can verify marketplace eligibility.
 
-### Five credentials Guardr verifies before activation
+### Four credentials Guardr verifies before activation
 
 | # | Credential | What to upload |
 |---|------------|----------------|
 | 1 | **Government ID** | Front, back, selfie, state, number, expiration |
-| 2 | **Certificate of Insurance (COI)** | General liability COI document |
-| 3 | **BSIS Guard Card** | Guard registration card document photo |
-| 4 | **Mandatory training (PTA / UOF)** | Power to Arrest + Appropriate Use of Force as **separate** certificates (combined 8-hour certs are not accepted) |
-| 5 | **Continuing Education** | All **9** certificates in the 32-hour BSIS CE package (after PTA/UOF) |
+| 2 | **BSIS Guard Card** | Guard registration card document photo |
+| 3 | **Mandatory training (PTA / UOF)** | Power to Arrest + Appropriate Use of Force as **separate** certificates (combined 8-hour certs are not accepted) |
+| 4 | **Continuing Education** | All **9** certificates in the 32-hour BSIS CE package (after PTA/UOF) |
+
+**Optional — Additional documents:** Certificate of Insurance (COI), additional insurance (vehicle / professional E&O), and extra licenses or certifications. Guards add these from **Credentials → Additional documents** at any time. They are stored, reviewed, and shown to clients, but a missing or expired COI never blocks signup, profile approval, activation, or jobs.
 
 **32-hour CE package courses (9 certificates, 32 hours total):**
 
@@ -165,7 +166,7 @@ This section walks through Guardr from first sign-up to final payout — the sam
 | Who | What you do | What happens next |
 |-----|-------------|-------------------|
 | **Client** | Sign up as **Personal** or **Business** → complete **Profile** (and required credentials) → wait on **Home** ("Account pending approval") | Moderator+ approves from **Applications** |
-| **Guard** | Sign up → land on **activation screen** ("Application under review") — upload five required credentials | Moderator+ **approves application** (`pending` → `approved`) |
+| **Guard** | Sign up → land on **activation screen** ("Application under review") — upload four required credentials (COI optional, add later) | Moderator+ **approves application** (`pending` → `approved`) |
 | **Staff** | Sign in with credentials provided by a Director or Founder | Full staff console opens per your role |
 
 ### Phase 2 — Guard becomes marketplace-eligible (manual, three steps)
@@ -173,11 +174,11 @@ This section walks through Guardr from first sign-up to final payout — the sam
 ```
 1. Guard uploads credentials while pending →  credentials attached to application
 2. Moderator+ approves application     →  `pending` → `approved`
-3. Administrator+ verifies each cred   →  ID, COI, guard card, mandatory training, CE
+3. Administrator+ verifies each cred   →  ID, guard card, mandatory training, CE
 4. Account activates automatically     →  guard gets Map / Jobs / Payments
 ```
 
-Guards stay on the **activation screen** until activation. The progress bar tracks all five required credentials from sign-up.
+Guards stay on the **activation screen** until activation. The progress bar tracks all four required credentials from sign-up. A COI is never part of that gate.
 
 ### Phase 3 — A job gets posted and paid
 
@@ -238,7 +239,7 @@ Staff monitor from **Map** and **Jobs**. Incidents appear in **Incidents**.
 | New guard waiting (no creds yet) | **Moderator+** — approve guard application |
 | Guard approved, creds uploading | **Guard** — upload on activation screen |
 | Creds uploaded, pending review | **Administrator+** — verify in **Credentials** |
-| All five creds verified | **Administrator+** — activate account |
+| All four required creds verified | **Administrator+** — activate account |
 | Job posted, not live | **Administrator+** — approve job offer |
 | Job open, not paid | **Client** — Pay Now |
 | Guard applied | **Client** — approve or decline guard |
@@ -685,19 +686,19 @@ Payments complements the in-app **Jobs → Pay Now** flow — some jobs may show
 
 1. Create a **Guard** account during sign-up.
 2. After sign-in you land on the **activation screen** with **Application under review**:
-   - Upload government ID, COI, guard card, mandatory training, and Continuing Education while staff reviews your application.
+   - Upload government ID, guard card, mandatory training, and Continuing Education while staff reviews your application. A COI is optional — add it later from **Additional documents**.
    - **Map**, **Jobs**, **Pay**, **Messages**, **Profile**, and **Guide** are blocked.
 3. When a **Moderator+ approves your application** (`pending` → `approved`):
    - Staff can verify the credentials you already uploaded.
    - Continue completing any missing items on the activation screen:
      - Government ID (front, back, selfie, state, number, expiration).
-     - Certificate of Insurance (COI).
+     - (Optional) Certificate of Insurance (COI) under Additional documents.
      - BSIS guard card.
      - Mandatory training (PTA/UOF).
      - Continuing Education — full **32-hour BSIS CE package** (all 9 course certificates).
      - Optional extra credentials (annual 8-hour refresher, supplemental BSIS, firearms, medical, FEMA).
 4. **Administrators verify each credential** — nothing auto-verifies on upload.
-5. When all five required credentials are verified, your account **activates automatically** (`approved` → `active`).
+5. When all four required credentials are verified, your account **activates automatically** (`approved` → `active`). A missing COI does not hold activation.
 6. After activation, the full guard app opens — **Map**, **Jobs**, **Pay**, **Messages**, and **Profile**.
 
 Grace period (optional training):
@@ -900,7 +901,7 @@ Moderators are the front line for account intake and field monitoring. You **app
 |--------|-------|
 | Approve client accounts | **Applications** |
 | Approve guard applications (`pending` → `approved`) | **Applications** — slide to approve application |
-| View guards awaiting credential verification | **Applications** or **Guards** — account auto-activates when Administrator+ verifies all five creds |
+| View guards awaiting credential verification | **Applications** or **Guards** — account auto-activates when Administrator+ verifies all four required creds |
 | Monitor live jobs and map | **Map**, **Jobs**, **Overview** |
 | Review field reports | **Incidents** (view) |
 | Message clients, guards, staff | **Messages** |
@@ -916,7 +917,7 @@ Moderators are the front line for account intake and field monitoring. You **app
 
 1. Open **Overview** — check approval queue counts.
 2. **Applications** — approve pending clients and guard **applications** (intake only; credentials can be uploaded while pending).
-3. **Credentials** — Administrator+ verifies documents; accounts **auto-activate** when all five activation credentials are verified.
+3. **Credentials** — Administrator+ verifies required documents; accounts **auto-activate** when all four required activation credentials are verified. Optional COI and other additional documents can be reviewed from the same panel whenever a guard adds them.
 4. **Map** / **Jobs** — monitor active shifts and **No Self Audit** flags on jobs where guards skipped photos.
 5. **Messages** — respond to support tickets.
 
@@ -925,7 +926,7 @@ Moderators are the front line for account intake and field monitoring. You **app
 | Step | Your action | Guard status |
 |------|-------------|--------------|
 | 1 | **Slide to approve application** | `pending` → `approved` (guard may already have credentials on file) |
-| 2 | Administrator+ verifies all five credentials in **Credentials** | Account **auto-activates** → `active` when checklist is clear |
+| 2 | Administrator+ verifies all four required credentials in **Credentials** | Account **auto-activates** → `active` when checklist is clear |
 
 Moderators do not verify documents or manually activate accounts.
 
@@ -940,7 +941,7 @@ Administrators handle credential verification and day-to-day operations. You inh
 | Action | Where |
 |--------|-------|
 | Verify government ID | **Credentials** or **Guards** → ID review section |
-| Verify credentials (guard card, COI, mandatory training, CE, permits) | **Credentials** or **Guards** |
+| Verify credentials (guard card, mandatory training, CE, permits) and optional additional documents (COI, extra insurance, licenses) | **Credentials** or **Guards** |
 | Approve or decline job offers | **Applications** (job offers queue) |
 | Handle disputes | **Disputes** |
 | Suspend or restore users | **Guards** / **Clients** detail panels |
@@ -950,10 +951,10 @@ Administrators handle credential verification and day-to-day operations. You inh
 ### Credential verification workflow
 
 1. Open **Credentials** (or **Guards** → guard detail).
-2. Review each pending upload — government ID, COI, guard card, training certs.
+2. Review each pending upload — government ID, guard card, training certs, plus any optional COI / additional documents the guard chose to add.
 3. **Verify** or **Reject** each document. Nothing auto-verifies.
-4. Optional credentials (firearms, medical, FEMA) only appear to clients after you verify them.
-5. When all five activation credentials are verified, the account **activates automatically** — no separate activate button.
+4. Optional credentials (COI, firearms, medical, FEMA) only appear to clients after you verify them — they never hold the account.
+5. When all four required activation credentials are verified, the account **activates automatically** — no separate activate button.
 
 ### Job offer review
 
@@ -1179,13 +1180,13 @@ This section describes each key part of the app — what it contains, what it is
 
 **Where:** Shown automatically after guard sign-in until account status is **active**
 
-Guards who are **pending** see **Application under review** and can upload the five required credentials on that screen. Staff verify credentials after the application is approved. Guards who are **approved** (but not yet **active**) continue uploading here until staff activate the account.
+Guards who are **pending** see **Application under review** and can upload the four required credentials on that screen — a COI can be added as an optional document. Staff verify credentials after the application is approved. Guards who are **approved** (but not yet **active**) continue uploading here until staff activate the account.
 
 | Element | What it is |
 |---------|------------|
 | **Title** | **Application under review** (pending) or **Complete your credentials** (approved) or **Awaiting account activation** (approved, all creds verified) |
 | **Subtitle** | Short explanation of what to do next or that staff are finishing activation |
-| **Progress bar** | % complete across five requirements: government ID, COI, guard card, mandatory training (PTA/UOF), Continuing Education (32-hour BSIS CE package — 9 courses) |
+| **Progress bar** | % complete across four requirements: government ID, guard card, mandatory training (PTA/UOF), Continuing Education (32-hour BSIS CE package — 9 courses). A COI is optional and not counted |
 | **Credential uploads** | Same upload UI as **Profile → Credentials** — tap each row to add or update documents |
 | **Contact support** | Opens the **Activation help** support thread with staff (approved guards only) |
 
@@ -1358,7 +1359,7 @@ Staff can:
 - Review credentials and verify documents uploaded by the guard (staff cannot edit credential data — guards upload and resubmit).
 - **Credentials** tab — full credential catalog plus **Account access** (**Deactivate**, **Block**, **Restore access**). Government ID review is approve/resubmit only; deny pending applications from **Applications**.
 - **Edit profile** — Save/Cancel stay pinned at the top while editing; account access and admin actions are hidden until you save or cancel.
-- Verify credentials; accounts auto-activate when all five required credentials are verified.
+- Verify credentials; accounts auto-activate when all four required credentials are verified. Optional COI and additional documents are reviewed but never block.
 - Deactivate, block, or restore guard access (Administrator+).
 
 #### Customers panel
@@ -1421,7 +1422,7 @@ The Applications section holds account intake and job-offer review queues. Open 
 | **Customer accounts** | New customer sign-ups waiting for staff approval. |
 | **Staff accounts** | Staff job applicants via **Work at Guardr** — Director/Founder **approve application** (`pending` → `approved`). Applicant uploads government ID and connects Stripe while pending; account **activates** when checklist is complete. |
 
-When Administrator+ verifies all five activation credentials, guard accounts **auto-activate** (`approved` → `active`).
+When Administrator+ verifies all four required activation credentials, guard accounts **auto-activate** (`approved` → `active`). A missing or expired COI never delays activation.
 
 On phone, the Applications roster fits the viewport — scroll inside the list, not the whole page.
 

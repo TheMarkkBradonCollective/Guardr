@@ -56,10 +56,10 @@ You can also **request a specific guard** instead of posting to the open marketp
 2. Upload your **required credentials** while your application is reviewed:
    - Government ID
    - California BSIS guard card
-   - Certificate of insurance (COI)
    - Power to Arrest / Appropriate Use of Force training
    - 32-hour BSIS training block
-3. Wait for staff to **verify your documents** and **activate your account**.
+3. Optional: add a **Certificate of Insurance (COI)**, extra insurance, or licenses from **Credentials → Additional documents** — whenever you are ready, not required to finish your profile.
+4. Wait for staff to **verify your documents** and **activate your account**.
 4. Connect your **bank account** in the Pay tab (Stripe).
 5. Open the **Map**, browse open jobs, and **apply** — or **claim** a direct request from a client.
 6. On shift day: **arrive on site** → **start shift** → complete your **self-audit photos**.

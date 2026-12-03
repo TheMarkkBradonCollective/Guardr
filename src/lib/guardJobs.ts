@@ -14,7 +14,6 @@ import { stateLicenseRequirementLabel } from './guardLicenses';
 import { resolveJobLicenseState } from './californiaCities';
 import { requirementLabel } from './certCatalog';
 import { guardGraceWaivesTrainingCredential } from './guardCredentialGrace';
-import { guardHasValidInsurance, guardInsuranceBlockedMessage } from './guardInsurance';
 import { guardMeetsRateRequirement } from './guardMarketplace';
 import { guardCanAcceptJobType, guardMatchesJobPreferences, jobTypePreferenceLabel } from './guardJobPreferences';
 import { isJobTypeOnboarded } from './guardJobTypeOnboarding';
@@ -237,14 +236,7 @@ export function checkJobRequirements(
     canAccept = false;
   }
 
-  if (!guardHasValidInsurance(guard)) {
-    const insuranceMessage = guardInsuranceBlockedMessage(guard);
-    checks.push({
-      label: insuranceMessage ?? 'Verified general liability insurance on file',
-      met: false,
-    });
-    canAccept = false;
-  }
+  // COI is an optional document — it is informational on the profile and never blocks a job.
 
   const onboardedForType = guardCanAcceptJobType(guard, job.type);
   checks.push({

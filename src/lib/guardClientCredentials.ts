@@ -1,7 +1,6 @@
 import { Certification, SecurityGuard } from '../types';
 import { resolveCertCatalogId } from './certCatalog';
 import { guardHasVerifiedIdForWork } from './guardQualification';
-import { guardHasValidInsurance } from './guardInsurance';
 import {
   guardMeetsContinuingEducationVerified,
   guardMeetsMandatoryTrainingVerified,
@@ -12,15 +11,16 @@ import {
   guardHasVerifiedGuardCard,
 } from './guardAccountActivation';
 
-/** Client-facing credential rows — Guardr-verified only. */
+/**
+ * Client-facing credential rows — Guardr-verified only.
+ * A COI is optional and is never part of this check.
+ */
 export function guardHasClientVisibleActivationCredentials(
   guard: SecurityGuard,
   state = 'CA'
 ): boolean {
   const identityReady =
-    guardHasVerifiedIdForWork(guard) &&
-    guardHasValidInsurance(guard) &&
-    guardHasVerifiedGuardCard(guard, state);
+    guardHasVerifiedIdForWork(guard) && guardHasVerifiedGuardCard(guard, state);
   if (!identityReady) return false;
   if (guardHasActiveTrainingGrandfather(guard)) return true;
   return (

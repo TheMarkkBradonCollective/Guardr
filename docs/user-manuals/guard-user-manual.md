@@ -65,20 +65,21 @@ Staff verify these before marketplace access. Nothing auto-verifies on upload.
 | # | Credential | What to upload |
 |---|------------|----------------|
 | 1 | **Government ID** | Front, back, selfie, state, number, expiration |
-| 2 | **Certificate of Insurance (COI)** | General liability COI |
-| 3 | **BSIS Guard Card** | Registration card photo |
-| 4 | **Mandatory training (PTA / UOF)** | Power to Arrest **and** Appropriate Use of Force as **separate** certificates |
-| 5 | **Continuing Education** | Full **32-hour** first-year BSIS package (**9** certificates) |
+| 2 | **BSIS Guard Card** | Registration card photo |
+| 3 | **Mandatory training (PTA / UOF)** | Power to Arrest **and** Appropriate Use of Force as **separate** certificates |
+| 4 | **Continuing Education** | Full **32-hour** first-year BSIS package (**9** certificates) |
+
+A **Certificate of Insurance (COI)** is **optional**. Add it anytime from **Profile → Credentials → Additional documents**, along with extra insurance coverage and licenses/certifications.
 
 **32-hour CE package (9 certificates):** Communication (4), Public Relations (4), Observation & Documentation (4), Liability/Legal (4), Officer Safety (4), Trespass (4), Evacuation (2), Crowd Control (2), Arrests/Search/Seizure (4).
 
-**Not required to activate:** annual 8-hour BSIS refresher, many supplemental courses, weapons permits, medical, FEMA (optional extras may be verified later for client visibility).
+**Not required to activate:** Certificate of Insurance (COI), annual 8-hour BSIS refresher, many supplemental courses, weapons permits, medical, FEMA (optional extras may be verified later for client visibility under Additional documents).
 
 ### How activation works
 
 1. **Moderator+** approves your **application** (`pending` → `approved`).
-2. **Administrator+** verifies each of the five credentials in **Credentials**.
-3. When all five are verified, your account **activates automatically** (`approved` → `active`).
+2. **Administrator+** verifies each of the four required credentials in **Credentials**.
+3. When all four are verified, your account **activates automatically** (`approved` → `active`).
 
 Official BSIS training reference: [bsis.ca.gov guard training](https://www.bsis.ca.gov/industries/g_train.shtml)
 

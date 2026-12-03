@@ -6,7 +6,6 @@ import {
   resolveCertCatalogId,
   BSIS_REFRESHER_CATALOG_ID,
 } from './certCatalog';
-import { guardInsuranceBlockedMessage } from './guardInsurance';
 
 export type GuardQualificationLevel = 'none' | 'pending' | 'active';
 
@@ -54,7 +53,6 @@ import {
   guardIdVerificationPhotosComplete,
   isIdExpired,
 } from './guardIdentityVerification';
-import { guardHasValidInsurance } from './guardInsurance';
 
 function normalizeWorkLicenseState(jobCityOrState?: string): string {
   return resolveGuardCardLicenseState(jobCityOrState);
@@ -69,7 +67,7 @@ export function getGuardDisplayStatus(guard: SecurityGuard, state = 'CA'): Guard
   return guardCanWorkFieldJobs(guard, licenseState) ? 'active' : 'inactive';
 }
 
-/** Active account with all five activation credentials verified (ID, COI, guard card, PTA/UOF mandatory training, CE courses). */
+/** Active account with all four required activation credentials verified (ID, guard card, PTA/UOF mandatory training, CE courses). COI is optional. */
 export function guardCanWorkFieldJobs(guard: SecurityGuard, state = 'CA'): boolean {
   const licenseState = normalizeWorkLicenseState(state);
   if (guard.isStaff) return false;
@@ -106,7 +104,7 @@ export function guardWorkBlockedMessage(guard: SecurityGuard, state = 'CA'): str
       if (blocker) {
         return `Upload all five activation credentials before staff can approve your profile — ${blocker}`;
       }
-      return 'Upload government ID, COI, guard card, PTA/UOF mandatory training, and Continued Education courses before staff can approve your profile.';
+      return 'Upload government ID, guard card, PTA/UOF mandatory training, and Continued Education courses before staff can approve your profile.';
     }
     if (isGuardAccountApproved(guard)) {
       if (guard.credentialExpiryRestricted) {
@@ -134,8 +132,6 @@ export function guardWorkBlockedMessage(guard: SecurityGuard, state = 'CA'): str
     const stateName = licenseState === 'CA' ? 'California' : licenseState;
     return `Your government ID must be issued by ${stateName} to work Guardr jobs in that state.`;
   }
-  const insuranceBlocked = guardInsuranceBlockedMessage(guard);
-  if (insuranceBlocked) return insuranceBlocked;
   return null;
 }
 

@@ -200,16 +200,8 @@ export function GuardActivationUploadChecklist({
             onAction={!guardHasVerifiedIdForWork(guard) && idCanUpload ? () => setOpenUpload('id') : undefined}
           />
           <StepRow
-            done={coiDone}
-            label="2. Certificate of Insurance (COI) — required for profile approval"
-            detail={coi.detail}
-            resourceLinks={linksFor('coi')}
-            actionLabel={!coi.done && coiCanUpload ? 'Add COI' : undefined}
-            onAction={!coi.done && coiCanUpload ? () => setOpenUpload('coi') : undefined}
-          />
-          <StepRow
             done={guardCardDone}
-            label="3. BSIS Guard Card — required to work"
+            label="2. BSIS Guard Card — required to work"
             detail={guardActivationGuardCardStepDetail(guard)}
             resourceLinks={linksFor('guardCard')}
             actionLabel={guardCardCanUpload ? (guardCardRejected ? 'Resubmit guard card' : 'Add guard card') : undefined}
@@ -217,7 +209,7 @@ export function GuardActivationUploadChecklist({
           />
           <StepRow
             done={mandatoryDone}
-            label="4. Mandatory training (PTA/UOF) — required to work"
+            label="3. Mandatory training (PTA/UOF) — required to work"
             detail={guardActivationMandatoryTrainingStepDetail(guard)}
             resourceLinks={linksFor('ptaUof')}
             actionLabel={
@@ -231,7 +223,7 @@ export function GuardActivationUploadChecklist({
           />
           <StepRow
             done={ceDone}
-            label="5. Continued Education (32-hour BSIS CE package) — required to work"
+            label="4. Continued Education (32-hour BSIS CE package) — required to work"
             detail={guardActivationCeStepDetail(guard)}
             resourceLinks={linksFor('continuedEducation')}
             actionLabel={
@@ -258,8 +250,24 @@ export function GuardActivationUploadChecklist({
               )}
             </span>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold tracking-tight text-brand-text">Optional credentials</p>
-              <p className="text-xs text-brand-text-muted mt-0.5 leading-relaxed">{optionalDetail}</p>
+              <p className="text-sm font-bold tracking-tight text-brand-text">
+                Additional documents (optional)
+              </p>
+              <p className="text-xs text-brand-text-muted mt-0.5 leading-relaxed">
+                Certificate of Insurance (COI) — {coi.detail}
+              </p>
+              <GuardCredentialResourceLinkList links={linksFor('coi')} compact />
+              {coiCanUpload && (
+                <button
+                  type="button"
+                  onClick={() => setOpenUpload('coi')}
+                  className="app-button-outline !w-full !h-11 !text-sm gap-2 mt-2"
+                >
+                  <Plus className="w-4 h-4 shrink-0" strokeWidth={2.5} />
+                  {coi.done ? 'Update COI' : 'Add COI'}
+                </button>
+              )}
+              <p className="text-xs text-brand-text-muted mt-3 leading-relaxed">{optionalDetail}</p>
               {optionalCanUpload && (
                 <button
                   type="button"

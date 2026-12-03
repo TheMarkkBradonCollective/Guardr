@@ -82,8 +82,10 @@ export function renderGuardSignupFields(mount: RenderGuardSignupFieldsBindings):
                   <p className="uber-label">Guard marketplace application</p>
                   <p className="text-xs text-brand-text-muted leading-relaxed -mt-2">
                     For licensed independent contractors — not Guardr employment. After approval,
-                    upload five credentials (ID, COI, guard card, PTA/UOF, and 32-hour BSIS CE) on the
-                    activation screen. After staff activates you, you need the Guard app to take shifts.
+                    upload four required credentials (ID, guard card, PTA/UOF, and 32-hour BSIS CE) on
+                    the activation screen — a Certificate of Insurance (COI) is optional and can be added
+                    later under Additional documents. After staff activates you, you need the Guard app to
+                    take shifts.
                   </p>
 
                   <div className="grid grid-cols-2 gap-3">

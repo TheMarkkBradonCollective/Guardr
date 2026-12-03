@@ -21,6 +21,8 @@ export interface GuardApplicationCredentialStep {
   key: 'gov-id' | 'coi' | 'guard-card' | 'mandatory-training' | 'ce';
   label: string;
   status: GuardApplicationCredentialStepStatus;
+  /** Optional document — shown for review status only, never blocks the application. */
+  optional?: boolean;
   /** Credential queue item id when staff can open a read-only preview. */
   credentialItemId: string | null;
 }
@@ -93,8 +95,9 @@ export function getGuardApplicationCredentialSteps(guard: SecurityGuard): GuardA
     },
     {
       key: 'coi',
-      label: 'Certificate of Insurance',
+      label: 'Certificate of Insurance (optional)',
       status: insuranceStatus,
+      optional: true,
       credentialItemId: insuranceStatus === 'pending' ? null : coiApprovalItemId(guard.id),
     },
     {

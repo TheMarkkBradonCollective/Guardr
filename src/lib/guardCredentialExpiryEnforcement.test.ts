@@ -45,7 +45,7 @@ function baseGuard(overrides: Partial<SecurityGuard> = {}): SecurityGuard {
 }
 
 describe('guardCredentialExpiryEnforcement', () => {
-  it('lists expired government ID and COI as required work blockers', () => {
+  it('lists expired government ID as a work blocker but never blocks on an expired COI', () => {
     const guard = baseGuard({
       idExpiryDate: '2020-01-01',
       insurancePolicy: {
@@ -64,7 +64,8 @@ describe('guardCredentialExpiryEnforcement', () => {
       items.map((item) => item.kind),
       ['government_id', 'coi']
     );
-    assert.ok(items.every((item) => item.blocksWork));
+    assert.equal(items.find((item) => item.kind === 'government_id')?.blocksWork, true);
+    assert.equal(items.find((item) => item.kind === 'coi')?.blocksWork, false);
   });
 
   it('auto-requests updates and restricts active accounts for expired required credentials', () => {

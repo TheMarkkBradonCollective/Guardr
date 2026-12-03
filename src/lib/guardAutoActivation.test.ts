@@ -130,7 +130,7 @@ describe('guard auto activation', () => {
     assert.equal(guardReadyForAutoActivation(guard), false);
   });
 
-  it('auto-activates approved guards once all five credentials are verified', () => {
+  it('auto-activates approved guards once all four required credentials are verified', () => {
     const guard = fullyVerifiedApprovedGuard();
     const activated = withAutoGuardActivation(guard);
     assert.equal(activated.userStatus, 'active');

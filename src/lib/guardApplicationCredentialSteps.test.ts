@@ -18,8 +18,15 @@ describe('getGuardApplicationCredentialSteps', () => {
   it('marks all required credentials pending when nothing is on file', () => {
     const steps = getGuardApplicationCredentialSteps(baseGuard());
     assert.equal(steps.length, 5);
+    assert.equal(steps.filter((step) => !step.optional).length, 4);
     assert.ok(steps.every((step) => step.status === 'pending'));
     assert.ok(steps.every((step) => step.credentialItemId === null));
+  });
+
+  it('marks only the COI step optional for staff review', () => {
+    const steps = getGuardApplicationCredentialSteps(baseGuard());
+    const optionalKeys = steps.filter((step) => step.optional).map((step) => step.key);
+    assert.deepEqual(optionalKeys, ['coi']);
   });
 
   it('resolves view ids for submitted government ID and COI', () => {

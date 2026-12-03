@@ -25,7 +25,7 @@ test('getGuardApplicationProgress returns 0% when nothing is on file', () => {
   const progress = getGuardApplicationProgress(baseGuard());
   assert.equal(progress.percent, 0);
   assert.equal(progress.completedRequirements, 0);
-  assert.equal(progress.totalRequirements, 5);
+  assert.equal(progress.totalRequirements, 4);
 });
 
 test('getGuardApplicationProgress awards partial credit for submitted ID without verification', () => {
@@ -41,5 +41,5 @@ test('getGuardApplicationProgress awards partial credit for submitted ID without
     })
   );
   assert.ok(progress.percent > 0);
-  assert.ok(progress.percent <= 20);
+  assert.ok(progress.percent <= 25);
 });
