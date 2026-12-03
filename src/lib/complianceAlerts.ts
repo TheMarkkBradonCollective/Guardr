@@ -94,9 +94,12 @@ export function scanGuardCompliance(guard: SecurityGuard): ComplianceAlertDraft[
       alerts.push({
         guardId: guard.id,
         alertType: 'insurance_expiring',
-        severity: days <= 7 ? 'critical' : 'warning',
-        title: days <= 0 ? 'Insurance expired' : `Insurance expires in ${days} days`,
-        body: `Your COI expires on ${insurance.expiryDate}. Upload an updated policy.`,
+        severity: 'info',
+        title:
+          days <= 0
+            ? 'Optional COI expired'
+            : `Optional COI expires in ${days} days`,
+        body: `Your Certificate of Insurance expires on ${insurance.expiryDate}. COI is optional — add or replace it anytime under Additional documents. This never blocks your account.`,
         expiresAt: insurance.expiryDate,
       });
     }

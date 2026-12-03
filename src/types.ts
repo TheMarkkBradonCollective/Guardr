@@ -865,7 +865,7 @@ export interface SecurityGuard {
    * Cash jobs always require Guardr review; cash payments must be confirmed by staff.
    */
   trusted?: boolean;
-  /** General liability COI — required for marketplace applications */
+  /** General liability COI — optional Additional documents entry; never gates onboarding or jobs */
   insurancePolicy?: GuardInsurancePolicy;
 }
 

@@ -463,7 +463,7 @@ Total guard pages counted: 99 rows (G-01..G-99) of which G-61, G-68, G-91 are pl
 | manual L155-159 | "Pay lets you submit a payout request (payout invoice)... Track status on Pay until Settled" | submit exists ("Send to my bank" + confirm); no status/history UI; only a count of open invoices |
 | manual L151 | "Pay -> Connect bank account" | sheet titled "Connect your bank" / "Finish bank setup" |
 | manual L57, L34 | pending/approved guards use the website activation screen; active guards need the app | matches for browser; but installed shells show activation inside the app too |
-| manual ~L82 | account activates automatically once all five verified | Activation screen subtitle still says staff "manually activate" |
+| manual ~L82 | account activates automatically once all four required credentials are verified (COI optional) | Activation screen subtitle still says staff "manually activate" |
 | manual L98 | "Preferences / Availability: work style and schedule windows" | Availability is device-local (localStorage), not enforced server-side |
 | manual L221-224 | Performance Overall / Standing / Driving | UI has tier hero + Standing/Driving tabs; Driving gated by approved vehicle + insurance (matches) |
 | `docs/CROSS_PLATFORM.md` L36 | Tablet "persistent rail + quick-switch strip" | no strip rendered |

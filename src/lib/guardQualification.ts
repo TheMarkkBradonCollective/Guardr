@@ -102,7 +102,7 @@ export function guardWorkBlockedMessage(guard: SecurityGuard, state = 'CA'): str
     if (!checklist.canActivate) {
       const blocker = checklist.staffApprovalBlockers[0];
       if (blocker) {
-        return `Upload all five activation credentials before staff can approve your profile — ${blocker}`;
+        return `Upload all four required activation credentials before staff can approve your profile — ${blocker}`;
       }
       return 'Upload government ID, guard card, PTA/UOF mandatory training, and Continued Education courses before staff can approve your profile.';
     }
@@ -110,9 +110,9 @@ export function guardWorkBlockedMessage(guard: SecurityGuard, state = 'CA'): str
       if (guard.credentialExpiryRestricted) {
         return 'Account restricted — a required credential expired. Upload and verify the updated document to work jobs again.';
       }
-      return 'Your profile is approved — your account activates automatically once staff verify all five credentials.';
+      return 'Your profile is approved — your account activates automatically once staff verify all four required credentials.';
     }
-    return 'All five credentials are on file — awaiting profile approval by Guardr staff.';
+    return 'All four required credentials are on file — awaiting profile approval by Guardr staff.';
   }
   const userStatus = getGuardUserStatus(guard);
   if (userStatus === 'suspended') {
@@ -126,7 +126,7 @@ export function guardWorkBlockedMessage(guard: SecurityGuard, state = 'CA'): str
     if (checklist.staffApprovalBlockers.length > 0) {
       return checklist.staffApprovalBlockers[0];
     }
-    return 'Complete all five activation credentials in your profile before working jobs.';
+    return 'Complete all four required activation credentials in your profile before working jobs.';
   }
   if (!guardIdMatchesWorkLicenseState(guard, licenseState)) {
     const stateName = licenseState === 'CA' ? 'California' : licenseState;

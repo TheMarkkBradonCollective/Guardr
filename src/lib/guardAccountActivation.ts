@@ -493,7 +493,7 @@ export function guardActivationSummaryLabel(guard: SecurityGuard): string {
 }
 
 /**
- * Returns the active guard patch when an approved guard has all five credentials verified.
+ * Returns the active guard patch when an approved guard has all four required credentials verified.
  * @deprecated Use buildAutoGuardActivationPatch from guardAutoActivation.ts
  */
 export function buildMarketplaceEligibilityActivation(

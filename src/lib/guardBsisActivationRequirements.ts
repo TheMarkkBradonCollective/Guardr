@@ -114,7 +114,7 @@ export const BSIS_TERMINOLOGY_NOTE =
 export const BSIS_EMPLOYER_CERT_NOTE =
   'Course completion certificates are kept by your employer on file — not submitted to BSIS. Upload each certificate here so Guardr staff can verify marketplace eligibility.';
 
-/** Why Guardr collects five activation credentials before marketplace access. */
+/** Why Guardr collects four required activation credentials before marketplace access. */
 export const MARKETPLACE_ELIGIBILITY_WHY_TITLE = 'Why Guardr asks for all of this';
 
 export const MARKETPLACE_ELIGIBILITY_WHY_BODY =

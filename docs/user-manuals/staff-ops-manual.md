@@ -286,7 +286,7 @@ Front line for marketplace **application** intake and field monitoring.
 | Step | Your action | Result |
 |------|-------------|--------|
 | 1 | **Slide to approve application** | `pending` → `approved` |
-| 2 | (Administrator+) verifies all five credentials | Account **auto-activates** → `active` |
+| 2 | (Administrator+) verifies all four required credentials | Account **auto-activates** → `active` |
 
 ---
 
