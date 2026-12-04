@@ -4,12 +4,39 @@
   "apkVersionCode": 1101,
   "apkUrl": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/latest.apk",
   "apkDirectUrl": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/latest.apk",
-  "appsZipUrl": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/latest.apk",
-  "appsZipDirectUrl": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/latest.apk",
+  "appsZipUrl": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/Guardr-All-APKs.zip",
+  "appsZipDirectUrl": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/Guardr-All-APKs.zip",
   "apkApps": {
-    "client": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/latest.apk",
-    "guard": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/latest.apk",
-    "staff": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/latest.apk"
+    "client": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/Guardr-Client.apk",
+    "guard": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/Guardr-Guard.apk",
+    "staff": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/Guardr-Staff.apk",
+    "messenger": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/Guardr-Messenger.apk"
   },
-  "updatedAt": "2026-11-15T03:45:41.296Z"
+  "apkAppReleases": {
+    "client": {
+      "version": "1.1.1",
+      "versionCode": 1101,
+      "file": "Guardr-Client.apk",
+      "url": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/Guardr-Client.apk"
+    },
+    "guard": {
+      "version": "1.1.1",
+      "versionCode": 1101,
+      "file": "Guardr-Guard.apk",
+      "url": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/Guardr-Guard.apk"
+    },
+    "staff": {
+      "version": "1.1.1",
+      "versionCode": 1101,
+      "file": "Guardr-Staff.apk",
+      "url": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/Guardr-Staff.apk"
+    },
+    "messenger": {
+      "version": "1.1.2",
+      "versionCode": 233,
+      "file": "Guardr-Messenger.apk",
+      "url": "https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/Guardr-Messenger.apk"
+    }
+  },
+  "updatedAt": "2026-12-04T09:32:39.930Z"
 }

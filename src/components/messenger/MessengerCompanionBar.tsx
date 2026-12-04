@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowUpRight, MessageCircle } from 'lucide-react';
-import { PRODUCT_APP_LABELS, productAppForRole, type ProductRole } from '../../lib/productApps';
+import { productAppForRole, productAppName, type ProductRole } from '../../lib/productApps';
 import { MESSENGER_APP_LABEL } from '../../lib/messengerCompanion';
 import { AppButton } from '../ui/AppButton';
 
@@ -13,7 +13,7 @@ export function MessengerCompanionBar({
   onOpenMainApp: () => void;
   unreadCount?: number;
 }) {
-  const appLabel = PRODUCT_APP_LABELS[productAppForRole(role)];
+  const appLabel = productAppName(productAppForRole(role));
   return (
     <div className="messenger-companion-bar" role="banner">
       <div className="messenger-companion-bar-brand">

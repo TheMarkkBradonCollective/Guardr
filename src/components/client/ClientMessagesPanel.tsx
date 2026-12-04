@@ -23,6 +23,10 @@ import { ChatThreadPanel, type ChatBubbleMessage } from '../messaging/ChatThread
 import { MessagesConversationFacts, MessagesHubLayout } from '../messaging/MessagesHubLayout';
 import { MessagesInboxTabs } from '../messaging/MessagesInboxTabs';
 import { MessagesQuickActions } from '../messaging/MessagesQuickActions';
+import { MessagesSearchField, MessagesUnreadBadge } from '../messaging/MessagesInboxTools';
+import { filterConversationRows } from '../../lib/conversationSearch';
+import { unreadCount } from '../../lib/unreadCounts';
+import { useConversationReadState } from '../../hooks/useConversationReadState';
 import {
   AppChatHeader,
   AppEmptyState,
@@ -55,9 +59,16 @@ interface ClientMessagesPanelProps {
   jobChatMessages: JobChatMessage[];
   clientMessages: ClientMessage[];
   supportTickets: SupportTicket[];
-  onSendJobChatMessage: (requestId: string, body: string) => void | Promise<void>;
+  onSendJobChatMessage: (
+    requestId: string,
+    body: string,
+    attachment?: import('../../types').MessageAttachment
+  ) => void | Promise<void>;
   onSendSupportMessage: (ticketId: string, body: string) => void | Promise<void>;
-  onSendClientMessage?: (body: string) => void | Promise<void>;
+  onSendClientMessage?: (
+    body: string,
+    attachment?: import('../../types').MessageAttachment
+  ) => void | Promise<void>;
   onDeleteClientMessage?: (messageId: string) => void | Promise<void>;
   onDeleteJobChatMessage?: (messageId: string) => void | Promise<void>;
   onDeleteSupportMessage?: (ticketId: string, messageId: string) => void | Promise<void>;
@@ -128,6 +139,9 @@ export function ClientMessagesPanel({
   });
 
   const isSupportScope = scope === 'support';
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const { readState, markRead } = useConversationReadState(currentUser.id);
 
   const [activeTab, setActiveTab] = useState<InboxTab>(() => {
     if (isSupportScope || initialSupportTicketId) return 'support';
@@ -209,7 +223,26 @@ export function ClientMessagesPanel({
     }
   }, [activeTab, communityRow, isSupportScope, jobRows, supportRowsAll]);
 
+  /** Messages behind an inbox row — used for search previews and unread counts. */
+  const messagesForRow = (row: InboxRow) => {
+    if (row.channel === 'client-community') return clientMessages;
+    if (row.channel === 'job' && row.requestId) {
+      const thread = threadForRequest(jobChatThreads, row.requestId);
+      return thread ? jobChatMessages.filter((m) => m.threadId === thread.id) : [];
+    }
+    return [];
+  };
+
+  const unreadForRow = (row: InboxRow): number =>
+    unreadCount(messagesForRow(row), readState[row.id], currentUser.id);
+
+  const visibleRows = useMemo(
+    () => filterConversationRows(tabRows, searchQuery),
+    [tabRows, searchQuery],
+  );
+
   const openRow = (row: InboxRow) => {
+    markRead(row.id, messagesForRow(row));
     if (row.channel === 'client-community') {
       setActiveView({ kind: 'client-channel' });
       onChatRequestIdChange?.(null);
@@ -367,7 +400,17 @@ export function ClientMessagesPanel({
         />
       )}
 
-      {tabRows.length === 0 ? (
+      {tabRows.length > 0 ? (
+        <MessagesSearchField
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder={isSupportScope ? 'Search support' : 'Search conversations'}
+          resultCount={visibleRows.length}
+          totalCount={tabRows.length}
+        />
+      ) : null}
+
+      {visibleRows.length === 0 ? (
         <AppEmptyState
           dashed
           icon={<MessageCircle className="w-5 h-5" />}
@@ -395,7 +438,7 @@ export function ClientMessagesPanel({
         </AppEmptyState>
       ) : (
         <AppInboxList>
-          {tabRows.map((row) => (
+          {visibleRows.map((row) => (
             <AppInboxRow
               key={row.id}
               title={row.title}
@@ -404,9 +447,15 @@ export function ClientMessagesPanel({
               meta={formatInboxMeta(row.updatedAt)}
               leading={renderInboxIcon(row)}
               selected={isRowSelected(row)}
+              unread={unreadForRow(row) > 0}
               badges={
-                row.badge ? (
-                  <WfBadge tone={row.badgeTone ?? 'default'}>{row.badge}</WfBadge>
+                row.badge || unreadForRow(row) > 0 ? (
+                  <>
+                    <MessagesUnreadBadge count={unreadForRow(row)} />
+                    {row.badge ? (
+                      <WfBadge tone={row.badgeTone ?? 'default'}>{row.badge}</WfBadge>
+                    ) : null}
+                  </>
                 ) : undefined
               }
               onClick={() => openRow(row)}
@@ -437,7 +486,11 @@ export function ClientMessagesPanel({
               messages={sortedClientMessages(clientMessages)}
               currentUserId={currentUser.id}
               viewerRole={currentUser.role}
-              onSend={canPostClientChat ? onSendClientMessage : undefined}
+              onSend={
+                canPostClientChat && onSendClientMessage
+                  ? (body, attachment) => onSendClientMessage(body, attachment)
+                  : undefined
+              }
               onDeleteMessage={onDeleteClientMessage}
               canDeleteMessage={(msg: ChatBubbleMessage) =>
                 canDeleteChatMessage(currentUser, msg, 'client')
@@ -463,7 +516,7 @@ export function ClientMessagesPanel({
               thread={threadForRequest(jobChatThreads, chatRequest.id) ?? null}
               messages={jobChatMessages}
               currentUser={currentUser}
-              onSend={(body) => onSendJobChatMessage(chatRequest.id, body)}
+              onSend={(body, attachment) => onSendJobChatMessage(chatRequest.id, body, attachment)}
               onDeleteMessage={onDeleteJobChatMessage}
               onBack={backToList}
               hideBackOnDesktop
@@ -504,6 +557,7 @@ export function ClientMessagesPanel({
                 }))}
                 currentUserId={currentUser.id}
                 viewerRole={currentUser.role}
+                allowAttachments={false}
                 onSend={(body) => onSendSupportMessage(activeTicket.id, body)}
                 onDeleteMessage={
                   onDeleteSupportMessage

@@ -106,6 +106,7 @@ import {
   upsertClientCredential,
 } from './lib/clientCredentials';
 import type { ClientCredential } from './types';
+import type { MessageAttachment } from './types';
 import { LoadingScreen } from './components/LoadingScreen';
 import { ClientAppLayout } from './components/layouts/ClientAppLayout';
 import { ClientCapabilitiesProvider } from './components/client/ClientCapabilitiesContext';
@@ -13089,6 +13090,14 @@ export default function App() {
           sender_role: message.senderRole,
           body: message.body,
           created_at: message.createdAt,
+          ...(message.attachment
+            ? {
+                attachment_key: message.attachment.key,
+                attachment_name: message.attachment.name,
+                attachment_type: message.attachment.type,
+                attachment_bytes: message.attachment.bytes,
+              }
+            : {}),
         });
         if (!error) persisted = true;
         else console.warn('Staff message DB sync:', error);
@@ -13129,6 +13138,14 @@ export default function App() {
           sender_role: message.senderRole,
           body: message.body,
           created_at: message.createdAt,
+          ...(message.attachment
+            ? {
+                attachment_key: message.attachment.key,
+                attachment_name: message.attachment.name,
+                attachment_type: message.attachment.type,
+                attachment_bytes: message.attachment.bytes,
+              }
+            : {}),
         });
         if (!error) persisted = true;
         else console.warn('Guard message DB sync:', error);
@@ -13150,10 +13167,10 @@ export default function App() {
     }
   };
 
-  const handleSendGuardMessage = async (body: string) => {
-    if (!currentUser || !body.trim()) return;
+  const handleSendGuardMessage = async (body: string, attachment?: MessageAttachment) => {
+    if (!currentUser || (!body.trim() && !attachment)) return;
     if (!canPostToGuardChat(currentUser, guardRecordForUser(currentUser))) return;
-    const message = buildGuardMessage(currentUser, body);
+    const message = buildGuardMessage(currentUser, body, attachment);
     beginLocalMutation();
     setGuardMessages((prev) => {
       const next = [...prev, message];
@@ -13182,6 +13199,14 @@ export default function App() {
           sender_role: message.senderRole,
           body: message.body,
           created_at: message.createdAt,
+          ...(message.attachment
+            ? {
+                attachment_key: message.attachment.key,
+                attachment_name: message.attachment.name,
+                attachment_type: message.attachment.type,
+                attachment_bytes: message.attachment.bytes,
+              }
+            : {}),
         });
         if (!error) persisted = true;
         else console.warn('Client message DB sync:', error);
@@ -13203,10 +13228,10 @@ export default function App() {
     }
   };
 
-  const handleSendClientMessage = async (body: string) => {
-    if (!currentUser || !body.trim()) return;
+  const handleSendClientMessage = async (body: string, attachment?: MessageAttachment) => {
+    if (!currentUser || (!body.trim() && !attachment)) return;
     if (!canPostToClientChat(currentUser, clientRecordForUser(currentUser))) return;
-    const message = buildClientMessage(currentUser, body);
+    const message = buildClientMessage(currentUser, body, attachment);
     beginLocalMutation();
     setClientMessages((prev) => {
       const next = [...prev, message];
@@ -13292,8 +13317,12 @@ export default function App() {
     }
   };
 
-  const handleSendJobChatMessage = async (requestId: string, body: string) => {
-    if (!currentUser || !body.trim()) return;
+  const handleSendJobChatMessage = async (
+    requestId: string,
+    body: string,
+    attachment?: MessageAttachment
+  ) => {
+    if (!currentUser || (!body.trim() && !attachment)) return;
     const req = requests.find((r) => r.id === requestId);
     if (!req) return;
 
@@ -13303,7 +13332,7 @@ export default function App() {
     }
     if (!thread) return;
 
-    const message = buildJobChatMessage(thread, currentUser, body);
+    const message = buildJobChatMessage(thread, currentUser, body, attachment);
     beginLocalMutation();
     setJobChatMessages((prev) => {
       const next = [...prev, message];
@@ -13325,9 +13354,9 @@ export default function App() {
     });
   };
 
-  const handleSendStaffMessage = async (body: string) => {
-    if (!currentUser || !body.trim() || !isStaffRole(currentUser.role)) return;
-    const message = buildStaffMessage(currentUser, body);
+  const handleSendStaffMessage = async (body: string, attachment?: MessageAttachment) => {
+    if (!currentUser || (!body.trim() && !attachment) || !isStaffRole(currentUser.role)) return;
+    const message = buildStaffMessage(currentUser, body, attachment);
     beginLocalMutation();
     setStaffMessages((prev) => {
       const next = [...prev, message];

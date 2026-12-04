@@ -113,7 +113,10 @@ export interface RenderGuardTabPanelBindings {
   onSaveJobPreferences: (preferences: import("../../types").JobType[]) => void | Promise<void>;
   onSaveVehicle: (profile: Partial<import("../../types").GuardVehicleProfile> & { guardId: string; }) => Promise<void>;
   onSaveVehicleInsurance: (policy: Partial<import("../../types").GuardVehicleInsurancePolicy> & { guardId: string; }) => Promise<void>;
-  onSendGuardMessage: (body: string) => void | Promise<void>;
+  onSendGuardMessage: (
+    body: string,
+    attachment?: import('../../types').MessageAttachment
+  ) => void | Promise<void>;
   onSendJobChatMessage: (requestId: string, body: string) => void | Promise<void>;
   onSendSupportMessage: (ticketId: string, body: string) => void | Promise<void>;
   onStartTutorial: () => void;

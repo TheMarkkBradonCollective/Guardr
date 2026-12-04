@@ -114,6 +114,18 @@
         color: var(--text);
       }
       .btn.secondary:hover { background: var(--surface); }
+      .apps { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 28px; }
+      .app-card {
+        display: flex;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+      .app-card img { width: 40px; height: 40px; border-radius: 9px; flex: none; }
+      .app-card h2 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; }
+      .app-card p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
       .native-panel { display: none; margin-top: 28px; }
       .native-panel.is-visible { display: block; }
       .native-panel h2 {
@@ -171,11 +183,46 @@
       <div class="hero">
         <h1>Android apps are private</h1>
         <p>
-          Sign up and finish activation on this website. After your account is active, Downloads is a
-          tab on your desktop account. Customers and guards need the app to use the platform. Staff
-          can run the full system in the browser.
+          Guardr ships four separate apps, each built for one kind of work. Sign up and finish
+          activation on this website. After your account is active, Downloads is a tab on your
+          desktop account, with the app for your role and Messenger. Customers and guards need the
+          app to use the platform. Staff can run the full system in the browser.
         </p>
       </div>
+
+      <section class="apps" aria-label="The four Guardr apps">
+        <article class="app-card">
+          <img src="/icons/client-192.png" width="40" height="40" alt="" />
+          <div>
+            <h2>Guardr Client</h2>
+            <p>For customers hiring security coverage — post jobs, track guards on the map, review reports, and pay.</p>
+          </div>
+        </article>
+        <article class="app-card">
+          <img src="/icons/guard-192.png" width="40" height="40" alt="" />
+          <div>
+            <h2>Guardr Guard</h2>
+            <p>For independent contractors in the field — shifts, GPS check-in, patrols, incident reports, earnings.</p>
+          </div>
+        </article>
+        <article class="app-card">
+          <img src="/icons/staff-192.png" width="40" height="40" alt="" />
+          <div>
+            <h2>Guardr Staff</h2>
+            <p>For Guardr employees — operations, approvals, people, finance, and audit by permission level.</p>
+          </div>
+        </article>
+        <article class="app-card">
+          <img src="/icons/messenger-192.png" width="40" height="40" alt="" />
+          <div>
+            <h2>Guardr Messenger</h2>
+            <p>For every Guardr user — direct and group messages, job chats, and support for Client, Guard, and Staff accounts.</p>
+          </div>
+        </article>
+      </section>
+      <p class="meta" style="margin-top: 16px; font-size: 0.9rem; color: var(--muted)">
+        <a href="/apps/">Compare what each app does →</a>
+      </p>
 
       <div class="actions" id="browser-actions">
         <a class="btn" href="/?auth=sign-up&amp;pick=path">Sign up</a>
@@ -184,7 +231,7 @@
 
       <div class="native-panel" id="native-update">
         <h2>App update</h2>
-        <p id="native-copy">Install the latest Guard, Customer, or Staff build when an update is available.</p>
+        <p id="native-copy">Install the update for the Guardr app on this device.</p>
         <div class="actions" id="native-actions"></div>
       </div>
 
@@ -218,13 +265,21 @@
         fetch('/download/version.json', { cache: 'no-store' })
           .then(function (res) { return res.json(); })
           .then(function (latest) {
-            if (latest && latest.apkVersion) {
+            var app = (window.__GUARDR_NATIVE_PRODUCT_APP__ || '').trim();
+            var release = latest && latest.apkAppReleases && app ? latest.apkAppReleases[app] : null;
+            var version = release && release.version ? release.version : latest && latest.apkVersion;
+            var url = release && release.url
+              ? release.url
+              : latest && latest.apkApps && app && latest.apkApps[app]
+                ? latest.apkApps[app]
+                : latest && latest.apkUrl;
+            if (version) {
               document.getElementById('native-copy').textContent =
-                'Latest Android apps: v' + String(latest.apkVersion).replace(/-beta$/i, '') +
-                '. Install the update for this app.';
+                'Latest ' + (release ? 'build' : 'Android apps') + ': v' +
+                String(version).replace(/-beta$/i, '') + '. Install the update for this app.';
             }
-            if (latest && latest.apkUrl) {
-              addLink(latest.apkUrl, 'Install update');
+            if (url) {
+              addLink(url, 'Install update', release && release.file ? release.file : 'guardr.apk');
               return;
             }
             addLink('https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/latest.apk', 'Install update', 'guardr.apk');

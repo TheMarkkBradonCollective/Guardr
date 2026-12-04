@@ -1,18 +1,20 @@
 #!/usr/bin/env node
 /**
- * Build Guard, Customer, and Staff sideload APKs and zip them together.
+ * Build all four Guardr sideload APKs and zip them together.
  *
  * Outputs:
  *   public/download/Guardr-Client.apk
  *   public/download/Guardr-Guard.apk
  *   public/download/Guardr-Staff.apk
- *   public/download/Guardr-All-APKs.zip   (GitHub Release asset)
+ *   public/download/Guardr-Messenger.apk
+ *   artifacts/apks/Guardr-All-APKs.zip    (all four apps; kept out of public/ because
+ *                                         Cloudflare Workers assets cap a file at 25 MiB)
  *   public/download/guardr.apk            (combined package, existing installers)
  *
- * Each role APK uses a distinct applicationId so all three can be installed
- * on one device. Pass -PguardrProductApp=<role> through Gradle.
+ * Each app uses a distinct applicationId so all four can be installed on one
+ * device. Pass -PguardrProductApp=<app> through Gradle.
  */
-import { copyFile, mkdir } from 'node:fs/promises';
+import { copyFile, mkdir, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import {
@@ -31,6 +33,8 @@ import {
 } from './android-role-build.mjs';
 
 const PUBLIC_DOWNLOAD = path.join(ROOT, 'public/download');
+/** APKs are served by R2; the 34 MB zip lives outside public/ so it is never a Worker asset. */
+const ARTIFACTS_DIR = path.join(ROOT, 'artifacts/apks');
 const SIDELOAD_APK = path.join(
   ROOT,
   'android/app/build/outputs/apk/sideload/release/app-sideload-release.apk',
@@ -43,6 +47,7 @@ const { nativeFcmConfigured } = await prepareAndroidWebBuild({
 });
 
 await mkdir(PUBLIC_DOWNLOAD, { recursive: true });
+await mkdir(ARTIFACTS_DIR, { recursive: true });
 
 const apkPaths = [];
 
@@ -78,6 +83,7 @@ try {
     }
     await copyFile(SIDELOAD_APK, path.join(PUBLIC_DOWNLOAD, companion.sideload));
     await copyFile(SIDELOAD_APK, path.join(PUBLIC_DOWNLOAD, companion.apk));
+    apkPaths.push(path.join(PUBLIC_DOWNLOAD, companion.apk));
     console.log(`✓ ${companion.apk}`);
   }
 
@@ -89,22 +95,25 @@ try {
   });
   await copyFile(SIDELOAD_APK, path.join(PUBLIC_DOWNLOAD, 'guardr.apk'));
 
-  const zipPath = path.join(PUBLIC_DOWNLOAD, 'Guardr-All-APKs.zip');
-  console.log('\n→ Zipping Guard, Customer, and Staff APKs for GitHub Releases…');
+  const zipPath = path.join(ARTIFACTS_DIR, 'Guardr-All-APKs.zip');
+  console.log('\n→ Zipping all four APKs (Client, Guard, Staff, Messenger)…');
+  if (existsSync(zipPath)) await rm(zipPath, { force: true });
   run('zip', ['-j', '-q', zipPath, ...apkPaths]);
 
   console.log('→ Post-build parity audit…');
   run('node', ['scripts/audit-apk-parity.mjs']);
 
-  console.log(`\n✓ Role APKs + zip ready:\n  ${apkPaths.join('\n  ')}\n  ${zipPath}\n`);
-  console.log('  Messenger (companion, not in zip): public/download/Guardr-Messenger.apk');
+  console.log('→ Verifying the four APK artifacts…');
+  run('node', ['scripts/verify-apk-artifacts.mjs']);
+
+  console.log(`\n✓ Four APKs + zip ready:\n  ${apkPaths.join('\n  ')}\n  ${zipPath}\n`);
   console.log('  Combined (legacy): public/download/guardr.apk');
   if (nativeFcmConfigured) {
     console.log('✓ Native FCM plugin applied. Add Firebase Android apps for .client / .guard / .staff for push on those packages.');
   } else {
     console.warn('⚠ Native FCM disabled in this APK build.');
   }
-  console.log('Share zip: https://github.com/TheMarkkBradonCollective/Guardr/releases/latest/download/Guardr-All-APKs.zip');
+  console.log('Share zip after `npm run apk:publish`: https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/Guardr-All-APKs.zip');
 } catch (error) {
   console.error(error);
   process.exit(1);

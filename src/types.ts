@@ -1534,6 +1534,14 @@ export interface JobChatThread {
   archivedAt?: string;
 }
 
+export interface MessageAttachment {
+  /** R2 object key (private; served through /api/files). */
+  key: string;
+  name: string;
+  type: string;
+  bytes: number;
+}
+
 export interface JobChatMessage {
   id: string;
   threadId: string;
@@ -1542,6 +1550,7 @@ export interface JobChatMessage {
   senderRole: PlatformRole;
   body: string;
   createdAt: string;
+  attachment?: MessageAttachment | null;
 }
 
 export interface StaffMessage {
@@ -1551,6 +1560,7 @@ export interface StaffMessage {
   senderRole: PlatformRole;
   body: string;
   createdAt: string;
+  attachment?: MessageAttachment | null;
 }
 
 export interface GuardMessage {
@@ -1560,6 +1570,7 @@ export interface GuardMessage {
   senderRole: PlatformRole;
   body: string;
   createdAt: string;
+  attachment?: MessageAttachment | null;
 }
 
 export interface ClientMessage {
@@ -1569,6 +1580,7 @@ export interface ClientMessage {
   senderRole: PlatformRole;
   body: string;
   createdAt: string;
+  attachment?: MessageAttachment | null;
 }
 
 export interface NotificationPreferences {

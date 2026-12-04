@@ -25,3 +25,6 @@ dist/play-store/
 !public/download/Guardr-Messenger.apk
 !public/guardr.apk
 .neon
+
+# Android build outputs (APKs are published to R2, not committed)
+artifacts/

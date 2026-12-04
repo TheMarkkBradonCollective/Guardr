@@ -88,7 +88,7 @@ jobs:
             public/download/Guardr-Guard.apk
             public/download/Guardr-Staff.apk
             public/download/Guardr-Messenger.apk
-            public/download/Guardr-All-APKs.zip
+            artifacts/apks/Guardr-All-APKs.zip
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -100,7 +100,7 @@ jobs:
           make_latest: true
           fail_on_unmatched_files: true
           files: |
-            public/download/Guardr-All-APKs.zip
+            artifacts/apks/Guardr-All-APKs.zip
             public/download/Guardr-Client.apk
             public/download/Guardr-Guard.apk
             public/download/Guardr-Staff.apk

@@ -23,8 +23,15 @@ import {
   downloadScreenTitle,
 } from '../../lib/installSurfaceCopy';
 import { formatAppVersion } from '../../lib/appVersion';
-import { GITHUB_MESSENGER_APP, GITHUB_ROLE_APKS } from '../../lib/githubApkRelease';
+import { compareVersions } from '../../lib/downloadVersion';
 import {
+  APK_RELEASE_PRODUCTS,
+  GITHUB_ALL_APKS_ZIP,
+  GITHUB_MESSENGER_APP,
+  apkProduct,
+} from '../../lib/githubApkRelease';
+import {
+  bakedNativeProductAppId,
   productAppForRole,
   productAppHasGreyLauncher,
   productAppHasLightLauncher,
@@ -85,13 +92,25 @@ export function AppDownloadScreen({
     manifest,
     installedApkVersion,
     liveContext,
-    apkNeedsUpdate,
     refresh,
   } = useAppDownloadStatus();
   const [installing, setInstalling] = useState(false);
   const downloadPolicy = useDeviceDownloadPolicy();
 
   const isNativeView = liveContext === 'apk';
+
+  // Each APK tracks its own release: the installed app compares against its own
+  // artifact version, not the combined package's.
+  const runningAppId = bakedNativeProductAppId();
+  const runningApp = runningAppId
+    ? APK_RELEASE_PRODUCTS.find((app) => app.id === runningAppId)
+    : undefined;
+  const latestApkVersion =
+    (runningAppId ? manifest?.apkAppReleases?.[runningAppId]?.version : undefined) ??
+    manifest?.apkVersion;
+  const apkNeedsUpdate =
+    Boolean(installedApkVersion && latestApkVersion) &&
+    compareVersions(installedApkVersion!, latestApkVersion!) < 0;
 
   const handleApkAction = async () => {
     if (canInstallApkInApp()) {
@@ -133,7 +152,7 @@ export function AppDownloadScreen({
     : !apkInstalled
       ? 'Guard, Customer, and Staff are separate Android apps — native notifications, GPS, and camera.'
       : apkNeedsUpdate
-        ? `Installed ${formatAppVersion(installedApkVersion!)}. Latest is ${formatAppVersion(manifest!.apkVersion)}.`
+        ? `Installed ${formatAppVersion(installedApkVersion!)}. Latest is ${formatAppVersion(latestApkVersion!)}.`
         : `Up to date on ${formatAppVersion(installedApkVersion!)}.`;
 
   const apkActionLabel = installing
@@ -146,19 +165,19 @@ export function AppDownloadScreen({
         ? 'Download update'
         : 'Get Android app';
 
-  const apkActionHint = manifest?.apkVersion ? formatAppVersion(manifest.apkVersion) : undefined;
+  const apkActionHint = latestApkVersion ? formatAppVersion(latestApkVersion) : undefined;
 
   const apkStack = (
         <div className="install-screen-stack">
           {isNativeView ? (
-            <article className="install-product-card install-product-card--full install-product-card--highlight">
+                            <article className="install-product-card install-product-card--full install-product-card--highlight">
               <div className="install-product-card-top">
                 <div className="install-product-card-icon" aria-hidden>
                   <Shield className="w-5 h-5" strokeWidth={1.75} />
                 </div>
                 <div className="install-product-card-head">
                   <div className="install-product-card-title-row">
-                    <h2 className="install-product-card-title">This app</h2>
+                    <h2 className="install-product-card-title">{runningApp?.productName ?? 'This app'}</h2>
                     <ProductStatusPill status={apkStatus} />
                   </div>
                   <p className="install-product-card-subtitle">{INSTALL_APK_SHORT}</p>
@@ -209,10 +228,18 @@ export function AppDownloadScreen({
           ) : (
             <>
               {(accountRole
-                ? GITHUB_ROLE_APKS.filter((app) => app.id === productAppForRole(accountRole))
-                : GITHUB_ROLE_APKS
+                ? [apkProduct(productAppForRole(accountRole)), GITHUB_MESSENGER_APP]
+                : APK_RELEASE_PRODUCTS
               ).map((app) => {
-                const blocked = downloadPolicy.ready && !downloadPolicy.canInstallRoleApp(app.id);
+                const productId = app.id;
+                const blocked =
+                  productId !== 'messenger' &&
+                  downloadPolicy.ready &&
+                  !downloadPolicy.canInstallRoleApp(productId);
+                const release = manifest?.apkAppReleases?.[productId];
+                const versionLabel = release?.version
+                  ? formatAppVersion(release.version)
+                  : undefined;
                 return (
                 <article key={app.id} className="install-product-card install-product-card--full">
                   <div className="install-product-card-top">
@@ -232,11 +259,12 @@ export function AppDownloadScreen({
                     />
                     <div className="install-product-card-head">
                       <div className="install-product-card-title-row">
-                        <h2 className="install-product-card-title">{app.label}</h2>
+                        <h2 className="install-product-card-title">{app.productName}</h2>
                       </div>
                       <p className="install-product-card-subtitle">{app.tagline}</p>
                     </div>
                   </div>
+                  <p className="install-product-card-copy">{app.purpose}</p>
                   {blocked ? (
                     <p className="install-product-card-copy" role="status">
                       {DEVICE_OTHER_ROLE_APP_MESSAGE}
@@ -250,13 +278,21 @@ export function AppDownloadScreen({
                         </span>
                       </span>
                     ) : (
-                    <a href={app.url} className="install-cta install-cta--primary" style={{ textDecoration: 'none' }}>
+                    <a
+                      href={app.url}
+                      download={app.file}
+                      className="install-cta install-cta--primary"
+                      style={{ textDecoration: 'none' }}
+                    >
                       <span className="install-cta-icon" aria-hidden>
                         <Download className="w-4 h-4" />
                       </span>
                       <span className="install-cta-copy">
                         <span className="install-cta-title">Download {app.label}</span>
-                        <span className="install-cta-sub">{app.file}</span>
+                        <span className="install-cta-sub">
+                          {app.file}
+                          {versionLabel ? ` · ${versionLabel}` : ''}
+                        </span>
                       </span>
                     </a>
                     )}
@@ -269,9 +305,16 @@ export function AppDownloadScreen({
                   {downloadPolicy.blockedReason}
                 </p>
               ) : null}
-              <a href={GITHUB_MESSENGER_APP.url} download={GITHUB_MESSENGER_APP.file} className="install-cta install-cta--ghost" style={{ textDecoration: 'none' }}>
-                Download Messenger
-              </a>
+              {!accountRole && downloadPolicy.canDownloadAllApksZip() ? (
+                <a
+                  href={manifest?.appsZipUrl ?? GITHUB_ALL_APKS_ZIP}
+                  download="Guardr-All-APKs.zip"
+                  className="install-cta install-cta--ghost"
+                  style={{ textDecoration: 'none' }}
+                >
+                  Download all four APKs (.zip)
+                </a>
+              ) : null}
               {!embedded ? (
                 <div className="install-qr-block">
                   <img

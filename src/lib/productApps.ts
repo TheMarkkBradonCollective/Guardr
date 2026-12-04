@@ -6,6 +6,12 @@ import { SITE_URL } from './siteConfig';
 export type ProductRole = 'client' | 'guard' | 'staff';
 
 /**
+ * A native application baked into an APK. Messenger is a fifth installable
+ * shell that serves all three roles, so it is not a ProductApp.
+ */
+export type NativeProductAppId = Exclude<ProductApp, 'website'> | 'messenger';
+
+/**
  * Four product environments in one platform.
  *
  * Device surfaces (mobile / tablet / desktop) are how each environment is
@@ -45,6 +51,25 @@ export const PRODUCT_APP_LABELS: Record<ProductApp, string> = {
   guard: 'Guard',
   staff: 'Staff',
 };
+
+/**
+ * Launcher / store / installer names for each installable app.
+ *
+ * The client app is "Guardr Client" everywhere it is named as an app.
+ * "Customer" stays the account terminology inside the product (Customer
+ * account, Customer chat) — the two must not be conflated.
+ */
+export const PRODUCT_APP_NAMES: Record<ProductApp, string> = {
+  website: 'Guardr',
+  client: 'Guardr Client',
+  guard: 'Guard',
+  staff: 'Staff',
+};
+
+/** App name for an installable app (never the account-word "Customer"). */
+export function productAppName(app: ProductApp | string): string {
+  return PRODUCT_APP_NAMES[app as ProductApp] ?? 'Guardr';
+}
 
 /** Text under the Guardr logo / home-screen icon. */
 export const PRODUCT_APP_ICON_LABELS: Record<ProductApp, string> = {
@@ -87,10 +112,11 @@ export const PRODUCT_APP_PATH_PREFIX: Record<Exclude<ProductApp, 'website'>, str
   staff: '/staff',
 };
 
-export const NATIVE_URL_SCHEMES: Record<Exclude<ProductApp, 'website'>, string> = {
+export const NATIVE_URL_SCHEMES: Record<NativeProductAppId, string> = {
   client: 'guardr-client',
   guard: 'guardr-guard',
   staff: 'guardr-staff',
+  messenger: 'guardr-messenger',
 };
 
 const PRODUCT_APP_STORAGE_KEY = 'guardr_product_app';
@@ -236,23 +262,52 @@ declare global {
   }
 }
 
-export const NATIVE_APPLICATION_IDS: Record<Exclude<ProductApp, 'website'>, string> = {
+export const NATIVE_APPLICATION_IDS: Record<NativeProductAppId, string> = {
   client: 'com.tmbcworks.guardr.client',
   guard: 'com.tmbcworks.guardr.guard',
   staff: 'com.tmbcworks.guardr.staff',
+  messenger: 'com.tmbcworks.guardr.messenger',
 };
 
+/** Map an installed package name back to its application identity. */
+export function productAppFromApplicationId(
+  applicationId: string | null | undefined,
+): NativeProductAppId | null {
+  const value = (applicationId ?? '').trim();
+  for (const [id, packageName] of Object.entries(NATIVE_APPLICATION_IDS)) {
+    if (packageName === value) return id as NativeProductAppId;
+  }
+  return null;
+}
+
+/** True for any baked APK identity, including Messenger. */
+export function parseBakedNativeProductAppId(
+  value: string | null | undefined,
+): NativeProductAppId | null {
+  if (value === 'client' || value === 'guard' || value === 'staff' || value === 'messenger') {
+    return value;
+  }
+  return null;
+}
+
+/** Role APK baked identity — Messenger resolves to null here (it is not a role). */
 export function parseBakedNativeProductApp(
   value: string | null | undefined,
 ): Exclude<ProductApp, 'website'> | null {
-  if (value === 'client' || value === 'guard' || value === 'staff') return value;
-  return null;
+  const id = parseBakedNativeProductAppId(value);
+  return id === 'messenger' ? null : id;
 }
 
 /** Product app baked into a role-specific APK (empty string on website / combined APK). */
 export function bakedNativeProductApp(): Exclude<ProductApp, 'website'> | null {
   if (typeof window === 'undefined') return null;
   return parseBakedNativeProductApp(window.__GUARDR_NATIVE_PRODUCT_APP__);
+}
+
+/** Application baked into this APK, including Messenger. */
+export function bakedNativeProductAppId(): NativeProductAppId | null {
+  if (typeof window === 'undefined') return null;
+  return parseBakedNativeProductAppId(window.__GUARDR_NATIVE_PRODUCT_APP__);
 }
 
 export function resolveProductApp(input: {
@@ -339,7 +394,7 @@ export function defaultPathForSignedInUser(
 
 export function websiteNeedsAppMessage(role: ProductRole): string {
   if (role === 'client') {
-    return 'You need the Customer app to use the platform.';
+    return 'You need the Guardr Client app to use the platform.';
   }
   if (role === 'guard') {
     return 'You need the Guard app to use the platform.';
@@ -368,9 +423,9 @@ export function openAppCtaCopy(role: ProductRole): { title: string; body: string
   const app = productAppForRole(role);
   if (app === 'client') {
     return {
-      title: 'This feature is available in Customer',
-      body: 'Request coverage, track activity, message guards, and review reports in the Customer app.',
-      action: 'Open Customer',
+      title: 'This feature is available in Guardr Client',
+      body: 'Request coverage, track activity, message guards, and review reports in the Guardr Client app.',
+      action: 'Open Guardr Client',
     };
   }
   if (app === 'guard') {
@@ -479,8 +534,8 @@ export function roleCanOpenProductApp(role: ProductRole, app: ProductApp): boole
 }
 
 export function wrongAppMessage(requested: ProductApp, role: ProductRole): string {
-  const requestedLabel = PRODUCT_APP_LABELS[requested];
-  const ownLabel = productAppLabelForRole(role);
+  const requestedLabel = productAppName(requested);
+  const ownLabel = productAppName(productAppForRole(role));
   return `${requestedLabel} is for a different role. Opening ${ownLabel} instead.`;
 }
 

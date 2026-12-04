@@ -66,7 +66,11 @@ export function canAccessGuardMessenger(role: PlatformRole): boolean {
   return role === 'guard' || isStaffRole(role);
 }
 
-export function buildGuardMessage(sender: SessionUser, body: string): GuardMessage {
+export function buildGuardMessage(
+  sender: SessionUser,
+  body: string,
+  attachment?: GuardMessage['attachment'],
+): GuardMessage {
   const id =
     typeof crypto !== 'undefined' && 'randomUUID' in crypto
       ? `gdmsg-${crypto.randomUUID()}`
@@ -78,6 +82,7 @@ export function buildGuardMessage(sender: SessionUser, body: string): GuardMessa
     senderRole: sender.role,
     body: body.trim(),
     createdAt: new Date().toISOString(),
+    ...(attachment ? { attachment } : {}),
   };
 }
 

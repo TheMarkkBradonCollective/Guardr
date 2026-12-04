@@ -97,8 +97,15 @@ export interface RenderClientViewsBindings {
   onRequestsSelectedIdChange: (jobId: string) => void;
   onRequestSuggestedGuard: (requestId: string, guardId: string) => void | Promise<void>;
   onSaveClientLocation: (location: import("../../types").ClientLocation) => void | Promise<void>;
-  onSendClientMessage: (body: string) => void | Promise<void>;
-  onSendJobChatMessage: (requestId: string, body: string) => void | Promise<void>;
+  onSendClientMessage: (
+    body: string,
+    attachment?: import('../../types').MessageAttachment
+  ) => void | Promise<void>;
+  onSendJobChatMessage: (
+    requestId: string,
+    body: string,
+    attachment?: import('../../types').MessageAttachment
+  ) => void | Promise<void>;
   onSendSupportMessage: (ticketId: string, body: string) => void | Promise<void>;
   onStartTutorial: () => void;
   onSubmitPriceOffer: (requestId: string, guardId: string, input: { hourlyRate: number; agreementFeeConfig?: import("../../../lib/platformFees").AgreementPlatformFeeConfig; message?: string; }) => void | Promise<void>;

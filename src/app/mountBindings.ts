@@ -148,10 +148,10 @@ export interface AppMountBindings {
   handleSaveGuardVehicle: (profile: Partial<import("../types").GuardVehicleProfile> & { guardId: string; }) => Promise<void>;
   handleSaveGuardVehicleInsurance: (policy: Partial<import("../types").GuardVehicleInsurancePolicy> & { guardId: string; }) => Promise<void>;
   handleSaveJobLocation: (location: import("../types").JobLocation) => Promise<void>;
-  handleSendClientMessage: (body: string) => Promise<void>;
-  handleSendGuardMessage: (body: string) => Promise<void>;
-  handleSendJobChatMessage: (requestId: string, body: string) => Promise<void>;
-  handleSendStaffMessage: (body: string) => Promise<void>;
+  handleSendClientMessage: (body: string, attachment?: import("../types").MessageAttachment) => Promise<void>;
+  handleSendGuardMessage: (body: string, attachment?: import("../types").MessageAttachment) => Promise<void>;
+  handleSendJobChatMessage: (requestId: string, body: string, attachment?: import("../types").MessageAttachment) => Promise<void>;
+  handleSendStaffMessage: (body: string, attachment?: import("../types").MessageAttachment) => Promise<void>;
   handleSendSupportMessage: (ticketId: string, body: string) => Promise<void>;
   handleSetClientTrusted: (clientId: string, trusted: boolean) => Promise<void>;
   handleSetCompanyPlacardPublicEnabled: (enabled: boolean) => Promise<void>;

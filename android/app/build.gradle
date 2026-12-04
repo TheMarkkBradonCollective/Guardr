@@ -31,7 +31,7 @@ android {
             messenger: 'com.tmbcworks.guardr.messenger',
         ]
         def roleLabels = [
-            client: 'Customer',
+            client: 'Guardr Client',
             guard: 'Guard',
             staff: 'Staff',
             messenger: 'Messenger',

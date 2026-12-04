@@ -6,7 +6,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const BASE = process.env.GUARDR_BASE_URL || 'https://www.guardr.co';
-export const OUT = process.env.GUARDR_FIELD_TEST_OUT || '/opt/cursor/artifacts/field-test';
+import os from 'node:os';
+
+/** Writable per-run output dir. CI and cloud sandboxes have no /opt/cursor. */
+export const OUT =
+  process.env.GUARDR_FIELD_TEST_OUT || path.join(os.tmpdir(), 'guardr-field-test');
 export const SHOT = path.join(OUT, 'screenshots');
 export const FIELD_TEST_PASSWORD = process.env.FIELD_TEST_PASSWORD || '#FieldTest2026';
 export const STAFF_EMAIL = process.env.FIELD_TEST_STAFF_EMAIL || 'staff@guardr.co';

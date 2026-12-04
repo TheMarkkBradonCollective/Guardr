@@ -1,5 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CornerDownLeft, SmilePlus, MessageCircle, Lock, Trash2 } from 'lucide-react';
+import {
+  CornerDownLeft,
+  SmilePlus,
+  MessageCircle,
+  Lock,
+  Trash2,
+  Paperclip,
+  X,
+  FileText,
+  Loader2,
+} from 'lucide-react';
+import { uploadChatAttachment } from '../../lib/chatAttachmentsApi';
+import {
+  CHAT_FILE_ACCEPT,
+  attachmentHref,
+  formatAttachmentBytes,
+  isChatImageAttachment,
+  type ChatAttachment,
+} from '../../lib/messageAttachments';
 import { PlatformRole } from '../../types';
 import { CUSTOMER_LABEL } from '../../lib/audienceLabels';
 import { isStaffSender } from '../../lib/jobChat';
@@ -94,12 +112,16 @@ export interface ChatBubbleMessage {
   senderRole: PlatformRole;
   body: string;
   createdAt: string;
+  attachment?: ChatAttachment | null;
 }
 
 interface ChatThreadPanelProps {
   messages: ChatBubbleMessage[];
   currentUserId: string;
-  onSend?: (body: string) => void | Promise<void>;
+  /** Attachments ride alongside the body; the caller persists both. */
+  onSend?: (body: string, attachment?: ChatAttachment) => void | Promise<void>;
+  /** Turn off the paperclip (support tickets have no attachment column yet). */
+  allowAttachments?: boolean;
   placeholder?: string;
   readOnly?: boolean;
   readOnlyMessage?: string;
@@ -206,6 +228,7 @@ export function ChatThreadPanel({
   messages,
   currentUserId,
   onSend,
+  allowAttachments = true,
   placeholder = 'Type a message…',
   readOnly = false,
   readOnlyMessage = 'This conversation is closed.',
@@ -224,9 +247,13 @@ export function ChatThreadPanel({
   const [reactions, setReactions] = useState<Reactions>(new Map());
   const [replyTo, setReplyTo] = useState<ReplyContext | null>(null);
   const [pickerMsgId, setPickerMsgId] = useState<string | null>(null);
+  const [pendingAttachment, setPendingAttachment] = useState<ChatAttachment | null>(null);
+  const [uploadingAttachment, setUploadingAttachment] = useState(false);
+  const [attachmentError, setAttachmentError] = useState<string | null>(null);
 
   const bottomRef = useRef<HTMLDivElement>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
+  const attachInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -266,15 +293,38 @@ export function ChatThreadPanel({
   };
 
   const handleSend = async () => {
-    if (!draft.trim() || readOnly || !onSend) return;
+    if (readOnly || !onSend) return;
+    if (!draft.trim() && !pendingAttachment) return;
+    if (uploadingAttachment) return;
     setSubmitting(true);
     try {
-      const body = replyTo ? encodeReply(replyTo, draft.trim()) : draft.trim();
-      await onSend(body);
+      const text = draft.trim() || (pendingAttachment ? 'Shared an attachment' : '');
+      const body = replyTo ? encodeReply(replyTo, text) : text;
+      await onSend(body, pendingAttachment ?? undefined);
       setDraft('');
       setReplyTo(null);
+      setPendingAttachment(null);
+      setAttachmentError(null);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handlePickAttachment = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setAttachmentError(null);
+    setUploadingAttachment(true);
+    try {
+      const uploaded = await uploadChatAttachment(file);
+      setPendingAttachment(uploaded);
+    } catch (error) {
+      setAttachmentError(
+        error instanceof Error ? error.message : 'Could not attach that file.'
+      );
+    } finally {
+      setUploadingAttachment(false);
     }
   };
 
@@ -466,6 +516,44 @@ export function ChatThreadPanel({
                         readReceipt={mine && lastInGrp}
                       />
 
+                      {msg.attachment ? (
+                        <div
+                          className={`app-chat-attachment${mine ? ' app-chat-attachment-right' : ''}`}
+                        >
+                          {isChatImageAttachment(msg.attachment) ? (
+                            <a
+                              href={attachmentHref(msg.attachment)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="app-chat-attachment-link"
+                            >
+                              <img
+                                src={attachmentHref(msg.attachment)}
+                                alt={msg.attachment.name}
+                                loading="lazy"
+                                className="app-chat-attachment-image"
+                              />
+                            </a>
+                          ) : (
+                            <a
+                              href={attachmentHref(msg.attachment)}
+                              target="_blank"
+                              rel="noreferrer"
+                              download={msg.attachment.name}
+                              className="app-chat-attachment-file"
+                            >
+                              <FileText className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                              <span className="app-chat-attachment-file-name">
+                                {msg.attachment.name}
+                              </span>
+                              <span className="app-chat-attachment-file-size">
+                                {formatAttachmentBytes(msg.attachment.bytes)}
+                              </span>
+                            </a>
+                          )}
+                        </div>
+                      ) : null}
+
                       {/* Reactions */}
                       {hasReactions && (
                         <div
@@ -563,15 +651,74 @@ export function ChatThreadPanel({
           <span>{readOnlyMessage}</span>
         </div>
       ) : (
-        <AppChatComposer
-          value={draft}
-          onChange={setDraft}
-          onSend={() => void handleSend()}
-          placeholder={placeholder}
-          disabled={submitting}
-          replyTo={replyTo}
-          onCancelReply={() => setReplyTo(null)}
-        />
+        <>
+          {(allowAttachments || pendingAttachment || attachmentError) && (
+            <div className="app-chat-attach-bar">
+              {allowAttachments ? (
+                <button
+                  type="button"
+                  className="app-chat-attach-btn"
+                  onClick={() => attachInputRef.current?.click()}
+                  disabled={uploadingAttachment || submitting}
+                  aria-label="Attach a photo or file"
+                  title="Attach a photo or file"
+                >
+                  {uploadingAttachment ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Paperclip className="w-4 h-4" strokeWidth={2} />
+                  )}
+                </button>
+              ) : null}
+              <input
+                ref={attachInputRef}
+                type="file"
+                accept={CHAT_FILE_ACCEPT}
+                className="sr-only"
+                onChange={(event) => void handlePickAttachment(event)}
+              />
+              {pendingAttachment ? (
+                <span className="app-chat-attach-chip">
+                  {isChatImageAttachment(pendingAttachment) ? (
+                    <img
+                      src={attachmentHref(pendingAttachment)}
+                      alt=""
+                      className="app-chat-attach-chip-thumb"
+                    />
+                  ) : (
+                    <FileText className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+                  )}
+                  <span className="app-chat-attach-chip-name">{pendingAttachment.name}</span>
+                  <span className="app-chat-attach-chip-size">
+                    {formatAttachmentBytes(pendingAttachment.bytes)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPendingAttachment(null)}
+                    aria-label="Remove attachment"
+                    className="app-chat-attach-chip-remove"
+                  >
+                    <X className="w-3.5 h-3.5" strokeWidth={2.5} />
+                  </button>
+                </span>
+              ) : null}
+              {attachmentError ? (
+                <span className="app-chat-attach-error" role="alert">
+                  {attachmentError}
+                </span>
+              ) : null}
+            </div>
+          )}
+          <AppChatComposer
+            value={draft}
+            onChange={setDraft}
+            onSend={() => void handleSend()}
+            placeholder={placeholder}
+            disabled={submitting || uploadingAttachment}
+            replyTo={replyTo}
+            onCancelReply={() => setReplyTo(null)}
+          />
+        </>
       )}
     </div>
   );

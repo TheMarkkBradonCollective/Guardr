@@ -14,7 +14,10 @@ interface JobChatPanelProps {
   thread: JobChatThread | null;
   messages: JobChatMessage[];
   currentUser: SessionUser;
-  onSend: (body: string) => void | Promise<void>;
+  onSend: (
+    body: string,
+    attachment?: JobChatMessage['attachment']
+  ) => void | Promise<void>;
   onDeleteMessage?: (messageId: string) => void | Promise<void>;
   onBack?: () => void;
   compact?: boolean;

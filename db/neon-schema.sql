@@ -803,7 +803,11 @@ CREATE TABLE IF NOT EXISTS job_chat_messages (
   sender_name TEXT NOT NULL,
   sender_role TEXT NOT NULL,
   body TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  attachment_key TEXT,
+  attachment_name TEXT,
+  attachment_type TEXT,
+  attachment_bytes BIGINT
 );
 
 CREATE TABLE IF NOT EXISTS staff_messages (
@@ -812,7 +816,11 @@ CREATE TABLE IF NOT EXISTS staff_messages (
   sender_name TEXT NOT NULL,
   sender_role TEXT NOT NULL,
   body TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  attachment_key TEXT,
+  attachment_name TEXT,
+  attachment_type TEXT,
+  attachment_bytes BIGINT
 );
 
 CREATE TABLE IF NOT EXISTS guard_messages (
@@ -821,7 +829,11 @@ CREATE TABLE IF NOT EXISTS guard_messages (
   sender_name TEXT NOT NULL,
   sender_role TEXT NOT NULL,
   body TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  attachment_key TEXT,
+  attachment_name TEXT,
+  attachment_type TEXT,
+  attachment_bytes BIGINT
 );
 
 CREATE TABLE IF NOT EXISTS client_messages (
@@ -830,8 +842,31 @@ CREATE TABLE IF NOT EXISTS client_messages (
   sender_name TEXT NOT NULL,
   sender_role TEXT NOT NULL,
   body TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  attachment_key TEXT,
+  attachment_name TEXT,
+  attachment_type TEXT,
+  attachment_bytes BIGINT
 );
+
+-- Messenger attachments on existing deployments. `CREATE TABLE IF NOT EXISTS`
+-- above does not add columns to tables that already exist, so upgrade them.
+ALTER TABLE IF EXISTS job_chat_messages ADD COLUMN IF NOT EXISTS attachment_key TEXT;
+ALTER TABLE IF EXISTS job_chat_messages ADD COLUMN IF NOT EXISTS attachment_name TEXT;
+ALTER TABLE IF EXISTS job_chat_messages ADD COLUMN IF NOT EXISTS attachment_type TEXT;
+ALTER TABLE IF EXISTS job_chat_messages ADD COLUMN IF NOT EXISTS attachment_bytes BIGINT;
+ALTER TABLE IF EXISTS staff_messages ADD COLUMN IF NOT EXISTS attachment_key TEXT;
+ALTER TABLE IF EXISTS staff_messages ADD COLUMN IF NOT EXISTS attachment_name TEXT;
+ALTER TABLE IF EXISTS staff_messages ADD COLUMN IF NOT EXISTS attachment_type TEXT;
+ALTER TABLE IF EXISTS staff_messages ADD COLUMN IF NOT EXISTS attachment_bytes BIGINT;
+ALTER TABLE IF EXISTS guard_messages ADD COLUMN IF NOT EXISTS attachment_key TEXT;
+ALTER TABLE IF EXISTS guard_messages ADD COLUMN IF NOT EXISTS attachment_name TEXT;
+ALTER TABLE IF EXISTS guard_messages ADD COLUMN IF NOT EXISTS attachment_type TEXT;
+ALTER TABLE IF EXISTS guard_messages ADD COLUMN IF NOT EXISTS attachment_bytes BIGINT;
+ALTER TABLE IF EXISTS client_messages ADD COLUMN IF NOT EXISTS attachment_key TEXT;
+ALTER TABLE IF EXISTS client_messages ADD COLUMN IF NOT EXISTS attachment_name TEXT;
+ALTER TABLE IF EXISTS client_messages ADD COLUMN IF NOT EXISTS attachment_type TEXT;
+ALTER TABLE IF EXISTS client_messages ADD COLUMN IF NOT EXISTS attachment_bytes BIGINT;
 
 CREATE TABLE IF NOT EXISTS message_reactions (
   id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::TEXT,
@@ -1485,9 +1520,7 @@ BEGIN
       CONTINUE;
     END IF;
 
-    -- RLS skipped on Neon; the Worker enforces access.
-    NULL;
-  END LOOP;
+    EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('EXECUTE format('END LOOP;
 END $$;
 
 -- ── REALTIME (live sync without refresh) ────────────────────────────────────

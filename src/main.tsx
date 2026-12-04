@@ -24,6 +24,7 @@ import { registerServiceWorker, initNativePushListeners } from './lib/push';
 import { initPwaAutoUpdate } from './lib/pwaAutoUpdate';
 import { initNativePushBridge, restoreNativePushIfEnabled } from './lib/nativePush';
 import { initSentry } from './lib/sentry';
+import { initNativeProductIdentity } from './lib/platform/nativeProductIdentity';
 import './index.css';
 import './styles/gr-typography.css';
 import './styles/guardr-design-tokens.css';
@@ -62,14 +63,16 @@ applyThemeToDocument(loadTheme());
 
 // Start fetching the surface chunk before React mounts so the shell is ready on
 // the first render instead of flashing a skeleton.
-preloadSurface(
-  resolveSurfaceKind({
-    viewportWidth: getViewportWidth(),
-    shellKind: getShellKind(),
-    touch: detectCoarsePointer(),
-    override: currentSurfaceOverride(),
-  }),
-);
+function preloadAppSurface(): void {
+  preloadSurface(
+    resolveSurfaceKind({
+      viewportWidth: getViewportWidth(),
+      shellKind: getShellKind(),
+      touch: detectCoarsePointer(),
+      override: currentSurfaceOverride(),
+    }),
+  );
+}
 
 void initSentry();
 
@@ -98,19 +101,6 @@ async function initNativeShell(): Promise<void> {
   });
 }
 
-void initNativeShell();
-
-if (!Capacitor.isNativePlatform()) {
-  void registerServiceWorker()
-    .then((registration) => {
-      initPwaAutoUpdate(registration);
-    })
-    .catch((error) => {
-      console.warn('[sw] service worker registration failed:', error);
-      initPwaAutoUpdate();
-    });
-}
-
 const root = createRoot(document.getElementById('root')!);
 
 function renderApp(children: React.ReactNode) {
@@ -135,15 +125,40 @@ function renderApp(children: React.ReactNode) {
   );
 }
 
-// Dev-only harness: `?ui-preview=1` renders all three surface applications with
-// static data so each can be reviewed without a live session.
-const wantsUiPreview =
-  import.meta.env.DEV &&
-  typeof window !== 'undefined' &&
-  new URLSearchParams(window.location.search).has('ui-preview');
+/**
+ * Identify which Guardr application is running before the first render, so the
+ * product shell, deep links, and in-app update URL use the installed package.
+ */
+async function boot(): Promise<void> {
+  await initNativeProductIdentity();
+  preloadAppSurface();
+  void initNativeShell();
 
-if (wantsUiPreview) {
-  void import('./dev/SurfacePreview').then(({ default: SurfacePreview }) => renderApp(<SurfacePreview />));
-} else {
+  if (!Capacitor.isNativePlatform()) {
+    void registerServiceWorker()
+      .then((registration) => {
+        initPwaAutoUpdate(registration);
+      })
+      .catch((error) => {
+        console.warn('[sw] service worker registration failed:', error);
+        initPwaAutoUpdate();
+      });
+  }
+
+  // Dev-only harness: `?ui-preview=1` renders all three surface applications with
+  // static data so each can be reviewed without a live session.
+  const wantsUiPreview =
+    import.meta.env.DEV &&
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).has('ui-preview');
+
+  if (wantsUiPreview) {
+    const { default: SurfacePreview } = await import('./dev/SurfacePreview');
+    renderApp(<SurfacePreview />);
+    return;
+  }
+
   renderApp(<App />);
 }
+
+void boot();

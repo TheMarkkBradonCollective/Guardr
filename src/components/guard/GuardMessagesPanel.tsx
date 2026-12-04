@@ -26,6 +26,10 @@ import { JobChatPanel } from '../messaging/JobChatPanel';
 import { ChatThreadPanel, type ChatBubbleMessage } from '../messaging/ChatThreadPanel';
 import { MessagesConversationFacts, MessagesHubLayout } from '../messaging/MessagesHubLayout';
 import { MessagesInboxTabs } from '../messaging/MessagesInboxTabs';
+import { MessagesSearchField, MessagesUnreadBadge } from '../messaging/MessagesInboxTools';
+import { filterConversationRows } from '../../lib/conversationSearch';
+import { unreadCount } from '../../lib/unreadCounts';
+import { useConversationReadState } from '../../hooks/useConversationReadState';
 import { MessagesQuickActions } from '../messaging/MessagesQuickActions';
 import { useLayoutFormFactor } from '../../surfaces';
 import {
@@ -56,8 +60,15 @@ interface GuardMessagesPanelProps {
   jobChatMessages: JobChatMessage[];
   guardMessages: GuardMessage[];
   supportTickets: SupportTicket[];
-  onSendJobChatMessage?: (requestId: string, body: string) => void | Promise<void>;
-  onSendGuardMessage?: (body: string) => void | Promise<void>;
+  onSendJobChatMessage?: (
+    requestId: string,
+    body: string,
+    attachment?: import('../../types').MessageAttachment
+  ) => void | Promise<void>;
+  onSendGuardMessage?: (
+    body: string,
+    attachment?: import('../../types').MessageAttachment
+  ) => void | Promise<void>;
   onSendSupportMessage?: (ticketId: string, body: string) => void | Promise<void>;
   onDeleteGuardMessage?: (messageId: string) => void | Promise<void>;
   onDeleteJobChatMessage?: (messageId: string) => void | Promise<void>;
@@ -194,7 +205,29 @@ export function GuardMessagesPanel({
     }
   }, [activeTab, communityRow, isSupportScope, jobRows, supportRows]);
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const { readState, markRead } = useConversationReadState(currentUser.id);
+
+  /** Messages behind an inbox row — used for search previews and unread counts. */
+  const messagesForRow = (row: InboxRow) => {
+    if (row.channel === 'guard-community') return guardMessages;
+    if (row.channel === 'job' && row.requestId) {
+      const thread = threadForRequest(jobChatThreads, row.requestId);
+      return thread ? jobChatMessages.filter((m) => m.threadId === thread.id) : [];
+    }
+    return [];
+  };
+
+  const unreadForRow = (row: InboxRow): number =>
+    unreadCount(messagesForRow(row), readState[row.id], currentUser.id);
+
+  const visibleRows = useMemo(
+    () => filterConversationRows(tabRows, searchQuery),
+    [tabRows, searchQuery],
+  );
+
   const openRow = (row: InboxRow) => {
+    markRead(row.id, messagesForRow(row));
     if (row.channel === 'guard-community') {
       setActiveView({ kind: 'guard-channel' });
       return;
@@ -330,7 +363,17 @@ export function GuardMessagesPanel({
         />
       )}
 
-      {tabRows.length === 0 ? (
+      {tabRows.length > 0 ? (
+        <MessagesSearchField
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder={isSupportScope ? 'Search support' : 'Search conversations'}
+          resultCount={visibleRows.length}
+          totalCount={tabRows.length}
+        />
+      ) : null}
+
+      {visibleRows.length === 0 ? (
         <AppEmptyState
           dashed
           icon={<MessageCircle className="w-5 h-5" />}
@@ -358,7 +401,7 @@ export function GuardMessagesPanel({
         </AppEmptyState>
       ) : (
         <AppInboxList>
-          {tabRows.map((row) => (
+          {visibleRows.map((row) => (
             <AppInboxRow
               key={row.id}
               title={row.title}
@@ -366,6 +409,7 @@ export function GuardMessagesPanel({
               preview={row.preview}
               meta={formatInboxMeta(row.updatedAt)}
               selected={isRowSelected(row)}
+              unread={unreadForRow(row) > 0}
               leading={
                 row.channel === 'guard-community' ? (
                   <MessagesSquare className="w-5 h-5 text-brand-primary" />
@@ -377,7 +421,16 @@ export function GuardMessagesPanel({
                   <Briefcase className="w-5 h-5 text-brand-primary" />
                 ) : undefined
               }
-              badges={row.badge ? <WfBadge tone={row.badgeTone ?? 'default'}>{row.badge}</WfBadge> : undefined}
+              badges={
+                row.badge || unreadForRow(row) > 0 ? (
+                  <>
+                    <MessagesUnreadBadge count={unreadForRow(row)} />
+                    {row.badge ? (
+                      <WfBadge tone={row.badgeTone ?? 'default'}>{row.badge}</WfBadge>
+                    ) : null}
+                  </>
+                ) : undefined
+              }
               onClick={() => openRow(row)}
             />
           ))}
@@ -405,7 +458,11 @@ export function GuardMessagesPanel({
               messages={sortedGuardMessages(guardMessages)}
               currentUserId={currentUser.id}
               viewerRole={currentUser.role}
-              onSend={canPostGuardChat ? onSendGuardMessage : undefined}
+              onSend={
+                canPostGuardChat && onSendGuardMessage
+                  ? (body, attachment) => onSendGuardMessage(body, attachment)
+                  : undefined
+              }
               onDeleteMessage={onDeleteGuardMessage}
               canDeleteMessage={(msg: ChatBubbleMessage) =>
                 canDeleteChatMessage(currentUser, msg, 'guard')
@@ -431,7 +488,7 @@ export function GuardMessagesPanel({
               thread={threadForRequest(jobChatThreads, job.id) ?? null}
               messages={jobChatMessages}
               currentUser={currentUser}
-              onSend={(body) => onSendJobChatMessage(job.id, body)}
+              onSend={(body, attachment) => onSendJobChatMessage(job.id, body, attachment)}
               onDeleteMessage={onDeleteJobChatMessage}
               onBack={backToList}
               hideBackOnDesktop
@@ -472,6 +529,7 @@ export function GuardMessagesPanel({
                 }))}
                 currentUserId={currentUser.id}
                 viewerRole={currentUser.role}
+                allowAttachments={false}
                 onSend={(body) => onSendSupportMessage(ticket.id, body)}
                 onDeleteMessage={
                   onDeleteSupportMessage

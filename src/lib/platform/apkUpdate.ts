@@ -6,6 +6,8 @@ import {
   type DownloadVersionManifest,
 } from '../downloadVersion';
 import { resolveDownloadLiveContext } from '../resolveDownloadLiveContext';
+import { bakedNativeProductAppId } from '../productApps';
+import { apkUrlForProductApp } from '../githubApkRelease';
 import { GuardrApkInstaller } from './guardrApkInstaller';
 
 export interface InstalledAppVersion {
@@ -51,13 +53,28 @@ export async function fetchAppUpdateStatus(): Promise<AppUpdateStatus> {
   };
 }
 
+/**
+ * Update URL for the app that is actually running.
+ *
+ * Every Guardr APK has its own applicationId, so updating Guard must install
+ * Guardr-Guard.apk — pointing it at the combined `latest.apk` would install a
+ * second package instead of updating this one.
+ */
+export function apkDownloadUrlForCurrentApp(manifest: DownloadVersionManifest): string {
+  const app = bakedNativeProductAppId();
+  if (app) {
+    return manifest.apkApps?.[app] ?? apkUrlForProductApp(app);
+  }
+  return manifest.apkDirectUrl || manifest.apkUrl;
+}
+
 export async function installLatestApk(manifest?: DownloadVersionManifest): Promise<void> {
   if (!Capacitor.isNativePlatform()) {
     throw new Error('APK install is only available in the Guardr Android app.');
   }
 
   const latest = manifest ?? (await fetchDownloadVersionManifest());
-  const url = latest.apkDirectUrl || latest.apkUrl;
+  const url = apkDownloadUrlForCurrentApp(latest);
   if (!url) {
     throw new Error('No APK download URL is configured.');
   }

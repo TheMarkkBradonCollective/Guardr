@@ -2,6 +2,12 @@ import { getSupabaseAdmin } from '../../../db/adminClient.ts';
 import type { AppDb } from '../../../db/adminClient.ts';
 import type { VercelRequest, VercelResponse } from '../../types.ts';
 import { canDeleteGroupChatMessage } from './chatDeleteAuth';
+import {
+  attachmentColumns,
+  mapAttachment,
+  parseMessageAttachment,
+  resolveMessageBody,
+} from './attachments.ts';
 
 type PlatformRole = 'client' | 'guard' | 'support' | 'moderator' | 'administrator' | 'manager' | 'director' | 'owner';
 
@@ -51,6 +57,10 @@ interface StaffMessageRow {
   sender_role: string;
   body: string;
   created_at: string;
+  attachment_key?: string | null;
+  attachment_name?: string | null;
+  attachment_type?: string | null;
+  attachment_bytes?: number | null;
 }
 
 
@@ -118,6 +128,7 @@ function mapRow(row: StaffMessageRow) {
     senderRole: row.sender_role,
     body: row.body,
     createdAt: row.created_at,
+    attachment: mapAttachment(row),
   };
 }
 
@@ -180,6 +191,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           senderRole?: string;
           body?: string;
           createdAt?: string;
+          attachment?: { key?: string; name?: string; type?: string; bytes?: number };
         };
       };
 
@@ -193,7 +205,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
 
       const message = body.message;
-      if (!message?.id || !message.body?.trim() || !message.senderName || !message.senderRole) {
+      const attachmentResult = parseMessageAttachment(message?.attachment, {
+        profileKind: 'staff',
+        profileId: session.userId,
+      });
+      if (attachmentResult.error) {
+        return res.status(400).json({ error: attachmentResult.error });
+      }
+      const resolvedBody = resolveMessageBody(message?.body, attachmentResult.attachment);
+      if (!message?.id || !message.senderName || !message.senderRole || !resolvedBody) {
         return res.status(400).json({ error: 'Valid message payload is required' });
       }
       if (message.senderId && message.senderId !== session.userId) {
@@ -205,8 +225,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         sender_id: session.userId,
         sender_name: message.senderName,
         sender_role: message.senderRole,
-        body: message.body.trim(),
+        body: resolvedBody,
         created_at: message.createdAt ?? new Date().toISOString(),
+        ...attachmentColumns(attachmentResult.attachment),
       });
 
       if (error) {

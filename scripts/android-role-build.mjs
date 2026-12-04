@@ -18,6 +18,34 @@ export const ANDROID_COMPANIONS = [
 const SERVICES_PATH = path.join(ROOT, 'android/app/google-services.json');
 const ASSETS_PUBLIC = path.join(ROOT, 'android/app/src/main/assets/public');
 const CAPACITOR_CONFIG_PATH = path.join(ROOT, 'android/app/src/main/assets/capacitor.config.json');
+const MANIFEST_PATH = path.join(ROOT, 'android/app/src/main/AndroidManifest.xml');
+
+/**
+ * Deep links each installable app may claim.
+ *
+ * A role app must not answer another app's links: Guard should never open for
+ * guardr-client:// or a /client URL. The combined legacy package keeps them all.
+ */
+export const ROLE_DEEP_LINKS = {
+  client: {
+    scheme: 'guardr-client',
+    pathPrefixes: ['/client', '/account', '/app/client'],
+  },
+  guard: {
+    scheme: 'guardr-guard',
+    pathPrefixes: ['/guard', '/app/guard'],
+  },
+  staff: {
+    scheme: 'guardr-staff',
+    pathPrefixes: ['/staff', '/dispatch', '/app/staff'],
+  },
+  messenger: {
+    scheme: 'guardr-messenger',
+    pathPrefixes: ['/messenger'],
+  },
+};
+
+const HTTPS_HOSTS = ['www.guardr.co', 'guardr.co'];
 
 export function rolePackage(role) {
   return `com.tmbcworks.guardr.${role}`;
@@ -56,6 +84,44 @@ export async function restoreGoogleServices(original) {
   await writeFile(SERVICES_PATH, original);
 }
 
+function roleDataLines(role) {
+  const link = ROLE_DEEP_LINKS[role];
+  const schemeLine = `\n                <data android:scheme="${link.scheme}" />`;
+  const httpsLines = HTTPS_HOSTS.flatMap((host) =>
+    link.pathPrefixes.map(
+      (prefix) =>
+        `\n                <data android:scheme="https" android:host="${host}" android:pathPrefix="${prefix}" />`,
+    ),
+  ).join('');
+  return { schemeLine, httpsLines };
+}
+
+/** Restrict the manifest to one app's deep links for an assemble, then restore. */
+export async function patchManifestDeepLinks(role) {
+  if (!existsSync(MANIFEST_PATH)) return null;
+  if (!ROLE_DEEP_LINKS[role]) return null;
+  const original = await readFile(MANIFEST_PATH, 'utf8');
+  const { schemeLine, httpsLines } = roleDataLines(role);
+
+  let xml = original.replace(
+    /(<intent-filter>\s*<action android:name="android.intent.action.VIEW" \/>\s*<category android:name="android.intent.category.DEFAULT" \/>\s*<category android:name="android.intent.category.BROWSABLE" \/>)([\s\S]*?)(<\/intent-filter>)/,
+    (_match, head, _body, tail) => `${head}${schemeLine}\n            ${tail}`,
+  );
+
+  xml = xml.replace(
+    /(<intent-filter android:autoVerify="true">\s*<action android:name="android.intent.action.VIEW" \/>\s*<category android:name="android.intent.category.DEFAULT" \/>\s*<category android:name="android.intent.category.BROWSABLE" \/>)([\s\S]*?)(<\/intent-filter>)/,
+    (_match, head, _body, tail) => `${head}${httpsLines}\n            ${tail}`,
+  );
+
+  await writeFile(MANIFEST_PATH, xml);
+  return original;
+}
+
+export async function restoreManifest(original) {
+  if (original == null) return;
+  await writeFile(MANIFEST_PATH, original);
+}
+
 export async function patchCapacitorChrome(productApp) {
   if (!existsSync(CAPACITOR_CONFIG_PATH)) return null;
   const original = await readFile(CAPACITOR_CONFIG_PATH, 'utf8');
@@ -92,10 +158,12 @@ export async function withRoleBuildPatches(role, fn) {
   generateAndroidIcons(role);
   const originalServices = await patchGoogleServicesPackage(rolePackage(role));
   const originalCap = await patchCapacitorChrome(role);
+  const originalManifest = await patchManifestDeepLinks(role);
   try {
     await fn();
   } finally {
     await restoreGoogleServices(originalServices);
     await restoreCapacitorChrome(originalCap);
+    await restoreManifest(originalManifest);
   }
 }

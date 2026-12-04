@@ -138,10 +138,10 @@ export interface RenderStaffSectionBindings {
   onSectionChange: (section: import("../../lib/staffOps").StaffSection, selection?: import("../../components/StaffDashboard").StaffSectionSelection) => void;
   onSelectedJobChatRequestIdChange: (id: string) => void;
   onSelectedSupportTicketIdChange: (id: string) => void;
-  onSendClientMessage: (body: string) => void | Promise<void>;
-  onSendGuardMessage: (body: string) => void | Promise<void>;
-  onSendJobChat: (requestId: string, body: string) => void | Promise<void>;
-  onSendStaffMessage: (body: string) => void | Promise<void>;
+  onSendClientMessage: (body: string, attachment?: import("../../types").MessageAttachment) => void | Promise<void>;
+  onSendGuardMessage: (body: string, attachment?: import("../../types").MessageAttachment) => void | Promise<void>;
+  onSendJobChat: (requestId: string, body: string, attachment?: import("../../types").MessageAttachment) => void | Promise<void>;
+  onSendStaffMessage: (body: string, attachment?: import("../../types").MessageAttachment) => void | Promise<void>;
   onSendSupportMessage: (ticketId: string, body: string) => void | Promise<void>;
   onSetClientTrusted: (clientId: string, trusted: boolean) => Promise<void>;
   onSetCompanyPlacardPublicEnabled: (enabled: boolean) => Promise<void>;

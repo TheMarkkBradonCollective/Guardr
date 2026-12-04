@@ -15,7 +15,7 @@ export function downloadScreenTitle(context: DownloadLiveContext): string {
 
 export function downloadScreenIntro(context: DownloadLiveContext): string {
   if (context === 'apk') {
-    return 'Install the latest Guard, Customer, or Staff build when an update is available. Your account and data stay synced.';
+    return 'Install the latest Guard, Guardr Client, or Staff build when an update is available. Your account and data stay synced.';
   }
   return 'Android apps are in Downloads on your website account after activation. Sign up and finish activation here first.';
 }

@@ -112,7 +112,8 @@ export function buildJobChatThread(req: SecurityRequest): JobChatThread {
 export function buildJobChatMessage(
   thread: JobChatThread,
   sender: SessionUser,
-  body: string
+  body: string,
+  attachment?: JobChatMessage['attachment']
 ): JobChatMessage {
   return {
     id: `jmsg-${Date.now()}`,
@@ -122,6 +123,7 @@ export function buildJobChatMessage(
     senderRole: sender.role,
     body: body.trim(),
     createdAt: new Date().toISOString(),
+    ...(attachment ? { attachment } : {}),
   };
 }
 

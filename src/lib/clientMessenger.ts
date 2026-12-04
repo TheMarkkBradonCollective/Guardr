@@ -62,7 +62,11 @@ export function canPostToClientChat(
   return isClientAccountActive(client);
 }
 
-export function buildClientMessage(sender: SessionUser, body: string): ClientMessage {
+export function buildClientMessage(
+  sender: SessionUser,
+  body: string,
+  attachment?: ClientMessage['attachment'],
+): ClientMessage {
   const id =
     typeof crypto !== 'undefined' && 'randomUUID' in crypto
       ? `clmsg-${crypto.randomUUID()}`
@@ -74,6 +78,7 @@ export function buildClientMessage(sender: SessionUser, body: string): ClientMes
     senderRole: sender.role,
     body: body.trim(),
     createdAt: new Date().toISOString(),
+    ...(attachment ? { attachment } : {}),
   };
 }
 

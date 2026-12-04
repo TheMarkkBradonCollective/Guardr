@@ -15,7 +15,9 @@ import {
   installPathForApp,
   NATIVE_APPLICATION_IDS,
   PRODUCT_APP_ICON_LABELS,
+  PRODUCT_APP_LABELS,
   productAppHasLightLauncher,
+  productAppName,
   productAppHasGreyLauncher,
   installedAuthEntry,
   productAppForRole,
@@ -89,7 +91,7 @@ describe('signed-in landing', () => {
     assert.equal(websiteShellAccess({ role: 'client', clientStatus: 'active' }), 'account');
     assert.equal(websiteShellAccess({ role: 'guard', guardStatus: 'active' }), 'account');
     assert.equal(websiteShellAccess({ role: 'guard', isInstalledShell: true, guardStatus: 'active' }), 'operations');
-    assert.equal(websiteNeedsAppMessage('client'), 'You need the Customer app to use the platform.');
+    assert.equal(websiteNeedsAppMessage('client'), 'You need the Guardr Client app to use the platform.');
     assert.equal(websiteNeedsAppMessage('guard'), 'You need the Guard app to use the platform.');
     assert.equal(websiteNeedsAppMessage('staff'), '');
   });
@@ -177,10 +179,17 @@ describe('deep links and CTAs', () => {
   });
 
   it('uses role-specific open-app copy', () => {
-    assert.equal(openAppCtaCopy('client').action, 'Open Customer');
+    assert.equal(openAppCtaCopy('client').action, 'Open Guardr Client');
     assert.equal(openAppCtaCopy('guard').action, 'Open Guard');
     assert.equal(openAppCtaCopy('staff').action, 'Open operations');
     assert.match(openAppCtaCopy('staff').body, /browser/i);
+  });
+
+  it('names the app Guardr Client while keeping Customer account wording', () => {
+    assert.equal(productAppName('client'), 'Guardr Client');
+    assert.equal(PRODUCT_APP_LABELS.client, 'Customer');
+    assert.match(websiteNeedsAppMessage('client'), /Guardr Client app/);
+    assert.match(wrongAppMessage('client', 'guard'), /Guardr Client/);
   });
 });
 

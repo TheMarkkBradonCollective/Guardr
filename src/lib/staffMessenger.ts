@@ -48,7 +48,11 @@ export function canAccessStaffMessenger(role: PlatformRole): boolean {
   return isStaffRole(role);
 }
 
-export function buildStaffMessage(sender: SessionUser, body: string): StaffMessage {
+export function buildStaffMessage(
+  sender: SessionUser,
+  body: string,
+  attachment?: StaffMessage['attachment'],
+): StaffMessage {
   const id =
     typeof crypto !== 'undefined' && 'randomUUID' in crypto
       ? `stmsg-${crypto.randomUUID()}`
@@ -60,6 +64,7 @@ export function buildStaffMessage(sender: SessionUser, body: string): StaffMessa
     senderRole: sender.role,
     body: body.trim(),
     createdAt: new Date().toISOString(),
+    ...(attachment ? { attachment } : {}),
   };
 }
 

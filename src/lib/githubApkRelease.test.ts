@@ -4,37 +4,76 @@ import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  APK_APPLICATION_IDS,
+  APK_RELEASE_PRODUCTS,
   GITHUB_ALL_APKS_ZIP,
   GITHUB_CLIENT_APK,
   GITHUB_GUARD_APK,
   GITHUB_STAFF_APK,
   GITHUB_MESSENGER_APP,
+  GITHUB_MESSENGER_APK,
   GITHUB_ROLE_APKS,
   R2_APK_LATEST_URL,
+  apkFileForProductApp,
+  apkUrlForProductApp,
 } from './githubApkRelease.ts';
 
-const R2_APK = 'https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr/latest.apk';
+const R2_BASE = 'https://pub-07d688bf950545ddba9025a723c0798e.r2.dev/guardr';
 
 describe('APK download URLs', () => {
-  it('points every APK asset at the public R2 latest.apk', () => {
-    assert.equal(R2_APK_LATEST_URL, R2_APK);
-    assert.equal(GITHUB_ALL_APKS_ZIP, R2_APK);
-    assert.equal(GITHUB_CLIENT_APK, R2_APK);
-    assert.equal(GITHUB_GUARD_APK, R2_APK);
-    assert.equal(GITHUB_STAFF_APK, R2_APK);
-    assert.equal(GITHUB_MESSENGER_APP.url, R2_APK);
+  it('gives every application its own artifact', () => {
+    assert.equal(GITHUB_CLIENT_APK, `${R2_BASE}/Guardr-Client.apk`);
+    assert.equal(GITHUB_GUARD_APK, `${R2_BASE}/Guardr-Guard.apk`);
+    assert.equal(GITHUB_STAFF_APK, `${R2_BASE}/Guardr-Staff.apk`);
+    assert.equal(GITHUB_MESSENGER_APK, `${R2_BASE}/Guardr-Messenger.apk`);
+    assert.equal(GITHUB_ALL_APKS_ZIP, `${R2_BASE}/Guardr-All-APKs.zip`);
   });
 
-  it('lists Client, Guard, and Staff download cards', () => {
-    assert.equal(GITHUB_ROLE_APKS.map((app) => app.label).join(' '), 'Guard Customer Staff');
-    assert.equal(GITHUB_ROLE_APKS.length, 3);
-    assert.ok(GITHUB_ROLE_APKS.every((app) => app.url === R2_APK));
-    assert.ok(!GITHUB_ROLE_APKS.map((app) => app.label).includes('Messenger'));
+  it('never points two download buttons at one file', () => {
+    const urls = APK_RELEASE_PRODUCTS.map((app) => app.url);
+    assert.equal(new Set(urls).size, 4);
+    assert.equal(new Set(APK_RELEASE_PRODUCTS.map((app) => app.file)).size, 4);
+    assert.ok(urls.every((url) => !url.endsWith('/latest.apk')));
   });
 
-  it('offers Messenger at the same R2 latest.apk', () => {
-    assert.equal(GITHUB_MESSENGER_APP.file, 'latest.apk');
-    assert.equal(GITHUB_MESSENGER_APP.url, R2_APK);
+  it('keeps the combined legacy package separately', () => {
+    assert.equal(R2_APK_LATEST_URL, `${R2_BASE}/latest.apk`);
+    assert.ok(APK_RELEASE_PRODUCTS.every((app) => app.url !== R2_APK_LATEST_URL));
+  });
+
+  it('maps each application to its own package name', () => {
+    assert.equal(APK_APPLICATION_IDS.client, 'com.tmbcworks.guardr.client');
+    assert.equal(APK_APPLICATION_IDS.guard, 'com.tmbcworks.guardr.guard');
+    assert.equal(APK_APPLICATION_IDS.staff, 'com.tmbcworks.guardr.staff');
+    assert.equal(APK_APPLICATION_IDS.messenger, 'com.tmbcworks.guardr.messenger');
+    assert.equal(new Set(Object.values(APK_APPLICATION_IDS)).size, 4);
+  });
+
+  it('resolves the artifact per application', () => {
+    assert.equal(apkUrlForProductApp('guard'), GITHUB_GUARD_APK);
+    assert.equal(apkFileForProductApp('messenger'), 'Guardr-Messenger.apk');
+  });
+});
+
+describe('APK product cards', () => {
+  it('presents the three role apps plus Messenger in product order', () => {
+    assert.deepEqual(
+      APK_RELEASE_PRODUCTS.map((app) => app.label),
+      ['Client', 'Guard', 'Staff', 'Messenger'],
+    );
+    assert.deepEqual(
+      GITHUB_ROLE_APKS.map((app) => app.label),
+      ['Client', 'Guard', 'Staff'],
+    );
+    assert.equal(GITHUB_MESSENGER_APP.id, 'messenger');
+  });
+
+  it('explains who each application is for', () => {
+    for (const app of APK_RELEASE_PRODUCTS) {
+      assert.ok(app.purpose.length > 20, `${app.id} needs a purpose`);
+      assert.match(app.productName, /^Guardr /);
+    }
+    assert.match(GITHUB_MESSENGER_APP.purpose, /Client, Guard, and Staff/);
     assert.match(GITHUB_MESSENGER_APP.tagline, /Messages, support, and team chat/);
   });
 

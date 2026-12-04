@@ -1,14 +1,17 @@
-name: Cloudflare Android Release
+name: Guardr Android Release (four apps)
 
 on:
   workflow_dispatch:
   push:
-    branches: [cloudflare-neon-migration]
+    branches: [main]
     paths:
       - '.github/workflows/cf-android-release.yml'
       - 'android/**'
       - 'capacitor.config.ts'
+      - 'scripts/android-role-build.mjs'
       - 'scripts/build-android-apk*.mjs'
+      - 'scripts/verify-apk-artifacts.mjs'
+      - 'src/lib/githubApkRelease.ts'
       - 'src/**'
       - 'package.json'
 
@@ -34,12 +37,14 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          # The legacy `tools` SDK package has been removed from Google's repository.
-          # Install only packages required by compileSdk 35.
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Read app version
+        id: app
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Sync version manifests
         run: npm run generate:download-version
@@ -50,32 +55,55 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         continue-on-error: true
 
-      - name: Build APKs (Worker backend)
+      - name: Build four APKs (Worker backend)
         run: npm run android:apk:all
         env:
           VITE_APP_URL: https://guardr.themarkkbrandoncollective-2d9.workers.dev
           ALLOW_APK_WITHOUT_FCM: '1'
 
+      - name: Verify each APK (package id, label, version, distinct bytes, zip contents)
+        run: node scripts/verify-apk-artifacts.mjs
+
+      - name: Upload APKs to the R2 download bucket
+        if: env.CF_API_TOKEN != ''
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_APK_BUCKET || 'guardr-files' }}
+        run: |
+          for file in Guardr-Client.apk Guardr-Guard.apk Guardr-Staff.apk Guardr-Messenger.apk Guardr-All-APKs.zip; do
+            npx wrangler r2 object put "$R2_BUCKET/guardr/$file" --file "public/download/$file" --remote
+          done
+          npx wrangler r2 object put "$R2_BUCKET/guardr/latest.apk" --file public/download/guardr.apk --remote
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0-cf-beta
-          name: Guardr 1.1.0 Cloudflare beta
-          make_latest: false
+          tag_name: v${{ steps.app.outputs.version }}-apps
+          name: Guardr ${{ steps.app.outputs.version }} — four apps
+          make_latest: true
           fail_on_unmatched_files: true
           files: |
-            public/download/Guardr-All-APKs.zip
+            artifacts/apks/Guardr-All-APKs.zip
             public/download/Guardr-Client.apk
             public/download/Guardr-Guard.apk
             public/download/Guardr-Staff.apk
             public/download/Guardr-Messenger.apk
+            public/download/version.json
           body: |
-            Neon Postgres + Cloudflare Worker beta APKs.
+            Four independently installable Guardr applications (all can be installed on one device).
+
+            | App | Package | Purpose |
+            |-----|---------|---------|
+            | Guardr Client | com.tmbcworks.guardr.client | Hire coverage, track guards, review reports, pay |
+            | Guardr Guard | com.tmbcworks.guardr.guard | Shifts, check-in, patrols, incidents, earnings |
+            | Guardr Staff | com.tmbcworks.guardr.staff | Operations, people, approvals, finance, audit |
+            | Guardr Messenger | com.tmbcworks.guardr.messenger | Messages and support for every role |
 
             API: https://guardr.themarkkbrandoncollective-2d9.workers.dev
 
-            - [Guardr-All-APKs.zip](https://github.com/TheMarkkBradonCollective/Guardr/releases/download/v1.1.0-cf-beta/Guardr-All-APKs.zip)
-            - [Guardr-Guard.apk](https://github.com/TheMarkkBradonCollective/Guardr/releases/download/v1.1.0-cf-beta/Guardr-Guard.apk)
-            - [Guardr-Client.apk](https://github.com/TheMarkkBradonCollective/Guardr/releases/download/v1.1.0-cf-beta/Guardr-Client.apk)
-            - [Guardr-Staff.apk](https://github.com/TheMarkkBradonCollective/Guardr/releases/download/v1.1.0-cf-beta/Guardr-Staff.apk)
-            - [Guardr-Messenger.apk](https://github.com/TheMarkkBradonCollective/Guardr/releases/download/v1.1.0-cf-beta/Guardr-Messenger.apk)
+            - [Guardr-All-APKs.zip](https://github.com/TheMarkkBradonCollective/Guardr/releases/download/v${{ steps.app.outputs.version }}-apps/Guardr-All-APKs.zip)
+            - [Guardr-Client.apk](https://github.com/TheMarkkBradonCollective/Guardr/releases/download/v${{ steps.app.outputs.version }}-apps/Guardr-Client.apk)
+            - [Guardr-Guard.apk](https://github.com/TheMarkkBradonCollective/Guardr/releases/download/v${{ steps.app.outputs.version }}-apps/Guardr-Guard.apk)
+            - [Guardr-Staff.apk](https://github.com/TheMarkkBradonCollective/Guardr/releases/download/v${{ steps.app.outputs.version }}-apps/Guardr-Staff.apk)
+            - [Guardr-Messenger.apk](https://github.com/TheMarkkBradonCollective/Guardr/releases/download/v${{ steps.app.outputs.version }}-apps/Guardr-Messenger.apk)

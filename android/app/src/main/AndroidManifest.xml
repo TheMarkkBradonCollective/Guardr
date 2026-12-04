@@ -30,6 +30,7 @@
                 <data android:scheme="guardr-client" />
                 <data android:scheme="guardr-guard" />
                 <data android:scheme="guardr-staff" />
+                <data android:scheme="guardr-messenger" />
                 <data android:scheme="guardr" />
             </intent-filter>
 
@@ -42,11 +43,13 @@
                 <data android:scheme="https" android:host="www.guardr.co" android:pathPrefix="/staff" />
                 <data android:scheme="https" android:host="www.guardr.co" android:pathPrefix="/account" />
                 <data android:scheme="https" android:host="www.guardr.co" android:pathPrefix="/app" />
+                <data android:scheme="https" android:host="www.guardr.co" android:pathPrefix="/messenger" />
                 <data android:scheme="https" android:host="guardr.co" android:pathPrefix="/client" />
                 <data android:scheme="https" android:host="guardr.co" android:pathPrefix="/guard" />
                 <data android:scheme="https" android:host="guardr.co" android:pathPrefix="/staff" />
                 <data android:scheme="https" android:host="guardr.co" android:pathPrefix="/account" />
                 <data android:scheme="https" android:host="guardr.co" android:pathPrefix="/app" />
+                <data android:scheme="https" android:host="guardr.co" android:pathPrefix="/messenger" />
             </intent-filter>
 
         </activity>
@@ -93,6 +96,7 @@
         <package android:name="com.tmbcworks.guardr.client" />
         <package android:name="com.tmbcworks.guardr.guard" />
         <package android:name="com.tmbcworks.guardr.staff" />
+        <package android:name="com.tmbcworks.guardr.messenger" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="guardr-client" />
@@ -104,6 +108,10 @@
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="guardr-staff" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="guardr-messenger" />
         </intent>
     </queries>
 </manifest>
